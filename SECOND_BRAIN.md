@@ -61,6 +61,14 @@ Planning COMPLETE (gaps closed 2026-12-15); next is Sprint 0 setup. Earlier note
 
 - RULE (user, 2026-12-15): only suggest FREE software/services; this is a simple family-business project. Current stack is all free: Flutter, VS Code, Supabase free tier (500 MB DB, 1 GB storage, pauses when idle, no backups), Netlify free, Riverpod, Drift, pdf + excel packages, Android emulator.
 
+- WORKFLOW RULE (user, 2026-12-15): Sonnet 5.5 sessions = docs and notes only (planning docs, Google Doc, this file). Sprints/development start in a NEW Opus 5.5 session. Do not begin Sprint 0 coding in a Sonnet docs session.
+
+## Sprint 0 handoff (for the Opus 5.5 session)
+- Read this file, `CLAUDE.md`, and docs 02-06 first. Official docs = Google Doc (link above).
+- PC state checked 2026-12-15: Git, Node.js, VS Code (Dart + Flutter extensions) installed; Android SDK + emulator present but no emulator device/phone connected; Flutter SDK and Java NOT found on PATH (user to install Flutter, e.g. via VS Code "Flutter: New Project" which offers to download it, then run `flutter doctor`; ask before downloading anything).
+- Sprint 0 scope (see 04-Module-Specifications.md): Flutter project in repo root (Android app + web portal), en/fil localization, Supabase project (single project, wiped before launch), tables as migration SQL files with RLS from day one, auth skeleton.
+- Needed from user: Supabase project URL + public anon key only (never service key or DB password). Free tools only.
+
 ## Open Questions (still to confirm)
 - True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only) - revisit before launch.
 - Where the 3-weekly reports are stored/who downloads them (assumed Supabase Storage, Admin + Super Admin).
