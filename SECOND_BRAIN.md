@@ -10,7 +10,7 @@ Persistent project memory. Read this first in every new session; update it befor
 - **Workflow:** user prompts in Claude Code desktop; runs/tests in VS Code.
 
 ## Current Phase
-Planning COMPLETE (gaps closed 2026-12-15); next is Sprint 0 setup. Earlier note: first full draft of the system documentation is complete in the Google Doc (title page + all 6 sections) and mirrored in the `.md` files. Repo pushed to GitHub (pitarde/D-Garments-System, branch `main`). Waiting on the user to answer the open questions below before Sprint 0.
+SPRINT 0 IN PROGRESS (started 2026-12-15): Flutter project created and connected to Supabase (see "Sprint 0 status" below). Planning COMPLETE (gaps closed 2026-12-15). Earlier note: first full draft of the system documentation is complete in the Google Doc (title page + all 6 sections) and mirrored in the `.md` files. Repo pushed to GitHub (pitarde/D-Garments-System, branch `main`). Waiting on the user to answer the open questions below before Sprint 0.
 
 ## Purpose of each file (user's rule)
 - `.md` files in root = progress memory / working notes for Claude sessions.
@@ -65,20 +65,29 @@ Planning COMPLETE (gaps closed 2026-12-15); next is Sprint 0 setup. Earlier note
 
 ## Sprint 0 handoff (for the Opus 5.5 session)
 - Read this file, `CLAUDE.md`, and docs 02-06 first. Official docs = Google Doc (link above).
-- PC state checked 2026-12-15: Git, Node.js, VS Code (Dart + Flutter extensions) installed; Android SDK + emulator present but no emulator device/phone connected; Flutter SDK and Java NOT found on PATH (user to install Flutter, e.g. via VS Code "Flutter: New Project" which offers to download it, then run `flutter doctor`; ask before downloading anything).
+- PC setup done 2026-12-15 (Opus session): Flutter 3.50.3 stable (Dart 3.14.3) cloned to `C:\Users\pitar\develop\flutter`, `bin` added to user PATH; `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`; `CHROME_EXECUTABLE` = Edge (no Chrome on PC); desktop targets disabled (Android + web only); VS Code `dart.flutterSdkPath` updated to the new SDK (old path `Documents\Flutter_activity\flutter` no longer existed). Java = Android Studio's bundled JBR (JAVA_HOME set). Emulator AVD `Pixel_6` exists. Android cmdline-tools installed and licenses accepted; `flutter doctor` = no issues (2026-12-15). Note: the new Android CLI says `--android-licenses` is no longer needed. Minor: a second `adb` exists from a winget Google.PlatformTools install (harmless warning). User does not want to use Android Studio (only its SDK + bundled Java are used).
+- DECISION (user, 2026-12-15): the Flutter code lives in the SAME root folder as the `.md` docs (`D-Garments-System`). The folder name is not a valid Dart package name, so create with `flutter create --project-name d_garments --platforms android,web .` (keeps existing `.md` files).
 - Sprint 0 scope (see 04-Module-Specifications.md): Flutter project in repo root (Android app + web portal), en/fil localization, Supabase project (single project, wiped before launch), tables as migration SQL files with RLS from day one, auth skeleton.
 - Needed from user: Supabase project URL + public anon key only (never service key or DB password). Free tools only.
+
+## Sprint 0 status (2026-12-15)
+- Supabase project created by user: URL `https://myrurtjtmbpbvywmvyvf.supabase.co`, publishable key (new name for anon key) stored ONLY in git-ignored `env.json` (template `env.example.json`). Health check returns 200.
+- Flutter project `d_garments` (org `com.dinasgarments`, assumption) in the repo root, platforms android + web. Flutter 3.50 split Material/Cupertino into packages: import `package:material_ui/material_ui.dart` (not flutter/material), and `GlobalCupertinoLocalizations` comes from `package:cupertino_ui/cupertino_ui.dart` (needed for the `fil` locale).
+- Packages: flutter_riverpod 3, supabase_flutter 2 (`publishableKey:` param), intl, flutter_localizations, drift + drift_flutter + path_provider (not used yet), http; dev: drift_dev, build_runner.
+- Code: `lib/main.dart` (Supabase init if env set), `lib/app.dart`, `lib/core/{config/env.dart, theme/app_theme.dart, i18n/locale_provider.dart, supabase/server_status.dart}`, `lib/features/auth/login_screen.dart` (placeholder: username + 6-digit PIN validation, EN/FIL switch, server status chip), `lib/l10n/app_en.arb` + `app_fil.arb` (Filipino text drafted by Claude, Dina/Ken to review), `lib/features/README.md` (folder plan).
+- Run: `--dart-define-from-file=env.json` (set in `.vscode/settings.json`; launch configs for Android and Edge). Android manifest has INTERNET permission; app label "D-Garments".
+- `flutter analyze` clean; 2 widget tests pass. `flutter build web` OK; `flutter build apk --debug` OK (2026-12-16) after installing Android NDK 28.2.13676358 (Gradle also auto-installed CMake 3.22.1). The old sdkmanager could not auto-install the NDK; use the new Android CLI: `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\android.exe sdk install ndk/<version>`.
+- Testing device: user will test on their OWN Android phone (USB debugging), not the emulator; Pixel_6 AVD stays as backup.
 
 ## Open Questions (still to confirm)
 - True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only) - revisit before launch.
 - Where the 3-weekly reports are stored/who downloads them (assumed Supabase Storage, Admin + Super Admin).
 - Documentation gaps: no wireframes/diagrams yet (add per module); "Prepared by" on the title page says "Ken" (full name/logo not given).
-- Needed from user for Sprint 0: Supabase project URL + public anon key (never the service key/DB password); confirm Flutter SDK / Android device availability.
 
 ## Next Steps
 1. Keep Doc and `.md` in sync.
 2. Add wireframes per module as each module is designed.
-3. Sprint 0: Supabase project (dev/prod) + Flutter project setup. Then Sprint 1 (accounts/login).
+3. Finish Sprint 0: user runs the app on their own phone (USB debugging) and in Edge; then database tables as migration SQL files with RLS (Supabase CLI or SQL editor, decide), plus Drift offline DB skeleton. Then Sprint 1 (accounts/login).
 4. Commit and push to GitHub when the user asks (remote `origin` = https://github.com/pitarde/D-Garments-System, branch `main`).
 
 ## Session Log
@@ -92,3 +101,11 @@ Planning COMPLETE (gaps closed 2026-12-15); next is Sprint 0 setup. Earlier note
 - Pushed root folder to GitHub (commit e41219b). Reviewed progress; fixed stale SECOND_BRAIN sections, added the Doc/.md sync rule to CLAUDE.md.
 - Answered round 4: leftovers to Dina, verified qty only for fixing errors, 5-try lockout (15 min) + stronger password for Admin/Super Admin, early-payout reset, analytics types, retention = keep all data + 3-weekly Excel/PDF archive (no reset). Updated 02, 03, 05 and the Google Doc.
 - Closed planning gaps: payout status visible, one Supabase project (wiped before launch), Netlify hosting, scope wording aligned. Planning phase complete; next is Sprint 0.
+
+### 2026-12-15 – Session 2 (Opus 5.5)
+- Read all root docs; committed + pushed the Sprint 0 handoff (90275a9).
+- Installed Flutter SDK and readied VS Code (details in Sprint 0 handoff). `flutter doctor`: only Android toolchain left (cmdline-tools + licenses, user action).
+- User decided code goes in the same root folder as the docs.
+- Fixed setup that had landed in the app's private AppData copy (flutter config, VS Code settings) by re-running in the user's terminal; `flutter doctor` clean in the user's terminal.
+- User created the Supabase project and gave URL + publishable key. Started Sprint 0: Flutter project, packages, theme, EN/FIL, placeholder login with server check, VS Code run configs (details in "Sprint 0 status").
+- 2026-12-16: installed Android NDK 28.2 (user approved) via the new Android CLI; Android debug APK builds. User will test on their own phone.

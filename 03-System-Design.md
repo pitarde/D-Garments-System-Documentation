@@ -23,7 +23,8 @@ Status: DRAFT v0.1 (2026-12-15). Technology choices are proposals for Ken's appr
 | Exports | PDF and Excel generated in app/portal (packages `pdf`, `excel`) | No server cost. |
 | Environments | One Supabase project during development and testing; data is wiped before launch for a clean start (confirmed 2026-12-15). Note: free projects pause after a period of inactivity, and security rules must be in place from the start because real data comes later. | Simple; avoids managing two projects. |
 
-### Project layout (to be created at development start)
+### Project layout (created in Sprint 0, 2026-12-15)
+Flutter 3.50 project `d_garments` in the repo root (same folder as these docs), platforms Android + web. Material and Cupertino widgets come from the `material_ui` / `cupertino_ui` packages. Supabase URL and publishable key are passed at build time from a git-ignored `env.json` (`--dart-define-from-file=env.json`); the secret key is never used in the app.
 Single Flutter project with feature folders (`auth`, `catalog`, `output`, `outside`, `payroll`, `analytics`, `admin`), shared `core` (database, sync, i18n, theme). Role decides which UI loads: Employee-Inside, Employee-Outside, Admin, Super Admin.
 
 ## 2. Offline and Sync Design
