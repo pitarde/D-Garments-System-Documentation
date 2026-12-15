@@ -15,7 +15,7 @@ Status: DRAFT v0.1 (2026-12-15). Technology choices are proposals for Ken's appr
 ### Technology choices (proposed)
 | Area | Choice | Reason |
 |---|---|---|
-| App + portal | Flutter (one codebase, Android app + web) | Already decided; shared models and logic. |
+| App + portal | Flutter: two separate projects (Android app; web portal) in separate folders/repos (user decision 2026-12-16) | One language and toolset; each part is built, tested and deployed on its own. |
 | Backend | Supabase (Postgres, Auth, RLS, Edge Functions) | Already decided; Ken manages. |
 | State management | Riverpod | Testable, common in Flutter. |
 | Local storage (offline) | SQLite via Drift | Reliable queries and a sync outbox. |
@@ -23,9 +23,16 @@ Status: DRAFT v0.1 (2026-12-15). Technology choices are proposals for Ken's appr
 | Exports | PDF and Excel generated in app/portal (packages `pdf`, `excel`) | No server cost. |
 | Environments | One Supabase project during development and testing; data is wiped before launch for a clean start (confirmed 2026-12-15). Note: free projects pause after a period of inactivity, and security rules must be in place from the start because real data comes later. | Simple; avoids managing two projects. |
 
-### Project layout (created in Sprint 0, 2026-12-15)
-Flutter 3.50 project `d_garments` in the repo root (same folder as these docs), platforms Android + web. Material and Cupertino widgets come from the `material_ui` / `cupertino_ui` packages. Supabase URL and publishable key are passed at build time from a git-ignored `env.json` (`--dart-define-from-file=env.json`); the secret key is never used in the app.
-Single Flutter project with feature folders (`auth`, `catalog`, `output`, `outside`, `payroll`, `analytics`, `admin`), shared `core` (database, sync, i18n, theme). Role decides which UI loads: Employee-Inside, Employee-Outside, Admin, Super Admin.
+### Project layout (Sprint 0; restructured 2026-12-16 by user decision)
+Three separate folders, each its own GitHub repository (pitarde/D-Garments-System-Documentation, pitarde/D-Garments-System-Application, pitarde/D-Garments-System-Super_Admin):
+| Folder | Contents |
+|---|---|
+| `D-Garments-System-Documentation` | Documentation only (these `.md` files, `SECOND_BRAIN.md`). |
+| `D-Garments-System-Application` | Flutter project `d_garments_app`, Android only: Employee-Inside, Employee-Outside and Admin screens (role decides which UI loads); offline storage (Drift). |
+| `D-Garments-System-SuperAdmin` | Flutter project `d_garments_portal`, web only: Super Admin portal, hosted on Netlify. Online only. |
+
+Both use Flutter 3.50 (Material/Cupertino from the `material_ui` / `cupertino_ui` packages). Supabase URL and publishable key are passed at build time from a git-ignored `env.json` (`--dart-define-from-file=env.json`); the secret key is never used. Shared code (Supabase setup, theme, translations, business rules) is copied in both projects for now and must be kept in step; if it grows, it can move to a shared package later. Database migrations (SQL + RLS): location to be decided before the first table is written.
+Feature folders: app `auth`, `catalog`, `output`, `outside`, `payroll`, `analytics`, `admin`; portal `auth`, `accounts`, `catalog`, `monitoring`, `analytics`, `audit`; shared `core` (config, theme, i18n, Supabase; app also database and sync).
 
 ## 2. Offline and Sync Design
 - Every new entry gets a client-generated UUID, stored locally with `sync_status` (pending/synced/failed).

@@ -8,18 +8,24 @@ This file is loaded automatically at the start of every session.
 
 ## Required at session end (or after any meaningful change)
 - Update `SECOND_BRAIN.md`: current status, decisions made, changes done, next steps, and append an entry to the Session Log.
-- Keep all documentation as `.md` files in the project root (`D-Garments-System`).
+- Keep all documentation as `.md` files in the project root (`D-Garments-System-Documentation`).
 
 ## Documentation rules
 - The `.md` files are progress memory/working notes. The official system documentation is the Google Doc (link in `SECOND_BRAIN.md`), following the user's 6-section format.
 - When a decision or requirement changes, update both the relevant `.md` and the Google Doc. Never overwrite the user's own text in the Doc; keep assumptions marked as such until confirmed.
-- Commit and push to GitHub (`origin`, branch `main`) only when the user asks.
+- Commit and push to GitHub (`origin`, branch `main`, in each of the three repos) only when the user asks.
 
 ## Tooling rule
 - This is a simple family-business project: only suggest and use FREE software, services and packages (free tiers are fine if they are enough). Say so when something would cost money, and offer a free alternative.
 
+## Folder layout (user decision, 2026-12-16)
+- `C:\Users\pitar\Documents\D-Garments-System-Documentation` (this folder) = DOCUMENTATION ONLY. Never put app or portal code here. Repo: github.com/pitarde/D-Garments-System-Documentation (renamed from D-Garments-System on 2026-12-16).
+- `C:\Users\pitar\Documents\D-Garments-System-Application` = Android app (Flutter) for Employees + Admin. Repo: github.com/pitarde/D-Garments-System-Application.
+- `C:\Users\pitar\Documents\D-Garments-System-SuperAdmin` = Super Admin web portal (Flutter Web, Netlify). Repo: github.com/pitarde/D-Garments-System-Super_Admin (note: underscore in the repo name; local folder has none).
+- Each code folder has its own `CLAUDE.md` pointing back to this folder's `SECOND_BRAIN.md`.
+
 ## Project summary
-- Garments management system: cross-platform app (Flutter) + admin website/portal (Flutter web).
-- Backend/database: Supabase (to be discussed after the user's docs are read).
+- Garments management system: Android app (Flutter) + Super Admin web portal (Flutter Web), in separate folders/repos.
+- Backend/database: Supabase (one project, Ken's account).
 - Dev workflow: user prompts changes in Claude Code desktop; user runs and tests the app in VS Code.
 - Methodology: Agile, developed module by module. Planning comes before development.
