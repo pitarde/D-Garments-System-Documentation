@@ -28,14 +28,14 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 ### Accounts and profiles (Super Admin)
 - FR-1 Super Admin creates, edits, deactivates employee and admin accounts, and resets PINs.
 - FR-2 Employee profile: name, username, worker type (Inside/Outside), job role (e.g. Sewer, Trimmer, Folder), preferred payment method (Cash/GCash), GCash number (optional), language.
-- FR-3 Login with username + 6-digit PIN. Several accounts can be used on one device with fast switching, each protected by its own PIN.
+- FR-3 Login with username + 6-digit PIN. Several accounts can be used on one device with fast switching, each protected by its own PIN. Admin and Super Admin sign in with a stronger password instead of a 6-digit PIN. After 5 wrong attempts an account is locked for 15 minutes (Super Admin can unlock employee accounts sooner). **[Confirmed 2026-12-15]**
 - FR-4 After logout, nothing of that account is accessible on the device (see 05-Security).
 
 ### Garments, operations, price list (Super Admin edits; Admin views)
 - FR-5 Manage garment styles (first: Uniform – Polo Straight) and their ordered operations (14 for Polo Straight).
 - FR-6 Each operation has one standard rate and a unit (per piece or per dozen). No skill or per-employee rates.
 - FR-7 Price changes take effect from a chosen date; old entries keep the rate valid on their work date.
-- FR-8 Admin decides which operations each employee type/employee may work on (inside vs outside). **[A]** implemented as an "enabled operations" setting per employee, with sensible defaults per job role.
+- FR-8 Operations are tied to the **job role** (e.g. Sewer, Trimmer, Folder). Admin decides which operations belong to each job role (inside vs outside); an employee sees and chooses only the operations of their job role. **[Confirmed 2026-12-15]**
 
 ### Output entry (Inside employees)
 - FR-9 Employee picks a garment and operation from the fixed list and enters date and quantity of **good** pieces. No defect entry; employees physically separate defective pieces and only record good work.
@@ -46,8 +46,8 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 ### Outside workers and delivery
 - FR-13 Outside employee records **input** (pieces/work received) and **output** (pieces completed) per operation, using an interface designed for outside work.
 - FR-14 A delivery boy physically carries input and output between the workshop and outside workers. The delivery boy is not a system user. **[A]**
-- FR-15 On delivery, Admin counts the pieces and records the **verified quantity**. Pay is based on the verified quantity. Differences between logged and verified quantities are visible to Admin and the worker. **[A: Admin's count prevails]**
-- FR-16 Per-dozen roles (Trimmer, Folder): workers record per dozen. Loose pieces that do not make a full dozen are separated; Admin combines them into dozens. A worker is paid only for dozens Admin has counted. **[A: whole dozens only; confirm]**
+- FR-15 On delivery, Admin checks the delivered work against the logged quantities. If they match, Admin approves the logged quantity. Only when a count is wrong (worker or Admin error) does Admin enter a corrected **verified quantity**, and that quantity is what is paid. The original and corrected quantities stay visible to Admin and the worker. **[Confirmed 2026-12-15: Admin's count prevails; the verified-quantity step is used only to fix errors]**
+- FR-16 Per-dozen roles (Trimmer, Folder): workers record per dozen. Loose pieces that do not make a full dozen are separated; Admin combines them into dozens. A worker is paid only for dozens Admin has counted. Leftover loose pieces are not credited to any worker; Dina, as admin and owner, handles them. **[Confirmed 2026-12-15: whole dozens only]**
 
 ### Admin entry and review
 - FR-17 Admin can enter or correct output on behalf of any employee (for example a worker without a phone, or an input error). These entries are auto-approved and recorded in the Admin's audit log (who, what, old/new value, when).
@@ -58,15 +58,17 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 - FR-20 Payroll week runs **Monday to Sunday**; payday is **Sunday**.
 - FR-21 Weekly payroll per employee = Σ (approved quantity × rate applicable on the work date).
 - FR-22 Early payout: an employee requests it; Admin manages the request and the payout date. Early payout always pays **all** approved, not yet paid output of that employee; no custom amount.
-- FR-23 Each approved entry can be paid exactly once. After early payout, later output is paid in the next payout or on Sunday.
+- FR-23 Each approved entry can be paid exactly once. After an early payout the employee's earnings and output show 0; work done afterwards earns again and is paid on the next payout or on Sunday. **[Confirmed 2026-12-15]**
 - FR-24 Admin records every payment: amount, date, method (Cash or GCash), note/reference. The system records payments; it does not send money.
-- FR-25 Paid and locked entries cannot be changed. Mistakes are fixed with a correcting adjustment record. **[A]**
+- FR-25 Paid and locked entries cannot be changed. Mistakes are fixed with a correcting adjustment record applied in the next payout. **[Confirmed 2026-12-15]**
 - FR-26 Employees view payslips (weekly or early) and payment history.
 
 ### Analytics and reports
 - FR-27 Admin analytics (production): output per employee, operation, day/week; pending counts; payroll totals.
 - FR-28 Super Admin analytics (oversight): overall output and payroll trends, active employees, data monitoring, audit trail views.
 - FR-29 Reports exportable as **PDF and Excel**.
+- FR-29a Analytics cover descriptive, diagnostic, predictive and prescriptive analysis. The specific dashboards and reports will be decided during development. **[Confirmed 2026-12-15]**
+- FR-29b Every 3 weeks the system automatically saves a full report (Excel and PDF) of that period as an archive. Data is **not** deleted and screens do **not** reset; all data is kept in the database through the year so the business can learn from it. **[Confirmed 2026-12-15; where the files are stored is an assumption: Supabase Storage, downloadable by Admin and Super Admin]**
 
 ### Offline and language
 - FR-30 App works offline: log entries, view cached data; syncs automatically when internet returns, without duplicates.
@@ -86,7 +88,9 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 - BR-3 One standard rate per operation; no skill-based or employee-based rates.
 - BR-4 Only Super Admin changes rates; changes never alter already-priced past entries.
 - BR-5 Payroll week Mon–Sun, payday Sunday; early payout only on employee request and always pays all approved unpaid output.
-- BR-6 Per-dozen operations are paid in whole dozens counted by Admin.
+- BR-6 Per-dozen operations are paid in whole dozens counted by Admin; leftover loose pieces are not credited to anyone (Dina handles them).
+- BR-12 Data is retained in the database for the whole year and beyond (no automatic deletion or reset); a full Excel/PDF report is saved every 3 weeks.
+- BR-13 After an early payout, the employee's earnings restart at 0 and new work is paid at the next payout.
 - BR-7 Each entry is paid once (no double payment).
 - BR-8 Admin-entered output is auto-approved and logged.
 - BR-9 Super Admin does not approve, enter, or pay; monitoring and configuration only.

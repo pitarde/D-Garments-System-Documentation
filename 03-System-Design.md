@@ -116,9 +116,9 @@ erDiagram
 | `job_roles` | id, name (Sewer, Trimmer, Folder…), default pay_unit |
 | `garments` | id, name (Polo Straight…), is_active |
 | `operations` | id, garment_id, name, sequence, pay_unit (piece/dozen), is_active |
-| `employee_operations` | employee_id, operation_id (enabled operations) |
+| `job_role_operations` | job_role_id, operation_id (operations available to that job role; set by Admin) |
 | `operation_rates` | id, operation_id, rate, effective_from, created_by, created_at |
-| `output_entries` | id (client UUID), employee_id, operation_id, work_date, input_qty (outside), logged_qty, verified_qty, status (pending/approved/rejected), entered_by, approved_by, approved_at, reject_reason, rate_applied, amount, created_at, updated_at |
+| `output_entries` | id (client UUID), employee_id, operation_id, work_date, input_qty (outside), logged_qty, verified_qty (only set when Admin corrects a wrong count), status (pending/approved/rejected), entered_by, approved_by, approved_at, reject_reason, rate_applied, amount, created_at, updated_at |
 | `payout_requests` | id, employee_id, requested_at, requested_date, status (pending/approved/declined/completed), handled_by, payroll_id |
 | `payrolls` | id, employee_id, type (weekly/early), period_start, period_end, total_amount, status (draft/finalized/paid), created_by |
 | `payroll_items` | payroll_id, entry_id **UNIQUE** (guarantees paid once), amount |

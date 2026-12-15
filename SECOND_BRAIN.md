@@ -32,7 +32,10 @@ Planning – first full draft of the system documentation is complete in the Goo
 - Employee enters output; Admin (Dina) approves. Admin can enter/correct for employees: auto-approved, logged in admin's audit log. Super Admin monitors only (no approve/enter/pay). Separate analytics for Admin (production) and Super Admin (oversight).
 - Employees + Admin use the Android app; Super Admin uses the web portal.
 - Outside workers: different interface; log input + output; delivery boy carries work (not a system user); Admin counts on delivery; Admin's verified count is paid.
-- Per-dozen roles (Trimmer, Folder): whole dozens only; Admin builds dozens from separated loose pieces. (assumption to confirm)
+- Per-dozen roles (Trimmer, Folder): whole dozens only; Admin builds dozens from separated loose pieces. (CONFIRMED 2026-12-15)
+- Outside count: when logged and verified quantities differ, Dina's verified count is paid; worker sees both. (CONFIRMED 2026-12-15)
+- Operations are tied to JOB ROLE (Admin configures which operations each job role has); data model uses `job_role_operations`, not per-employee. (CONFIRMED 2026-12-15)
+- Paid entries are locked; errors fixed by a logged adjustment applied in the next payout. (CONFIRMED 2026-12-15)
 - Output tied to employee + date + operation only. Future: link to Bosses (unified system).
 - Employees choose operations from a fixed in-app list; Admin decides which operations inside/outside employees do.
 - Defects: employees separate them, never entered, not paid.
@@ -43,26 +46,27 @@ Planning – first full draft of the system documentation is complete in the Goo
 - Offline-first with later sync. UI English + Filipino. Exports PDF + Excel.
 - No deductions/bonuses now (future). First garment: Uniform (Polo Straight), 14 operations: Collar prep to body, Join Shoulder, Attach Sleeve, Side Close, Prep Sleeve, Overlock Placket, Pocket, Hemming, Button Hole, Marking, Button Sew, Trim, Packing, QC. Many more styles later; prices supplied later.
 
+- Outside work: Dina's verified-quantity step is ONLY for fixing human error in counts (worker's or Dina's); normally the logged quantity is simply approved. (CONFIRMED 2026-12-15)
+- Per-dozen leftovers: not credited to any worker; Dina (admin + owner) handles them. (CONFIRMED 2026-12-15)
+- Lockout: 5 wrong tries -> locked 15 min (Super Admin can unlock sooner). Admin and Super Admin use a stronger password instead of a 6-digit PIN. (CONFIRMED 2026-12-15)
+- Early payout: after the payout the employee's earnings/output show 0; new work earns again until Sunday payday. (CONFIRMED 2026-12-15)
+- Analytics: descriptive, diagnostic, predictive, prescriptive; specific dashboards/reports decided during development. (CONFIRMED 2026-12-15)
+- Retention: user wants data across the whole year to learn the business. NO deletion, NO screen reset. Every 3 weeks the system auto-saves a full Excel + PDF report as archive. (CONFIRMED 2026-12-15; storage location = Supabase Storage is an assumption). The earlier "reset to 0 after 3 weeks" idea was rejected by the user.
+- Polo Straight prices: user will add during development. Tab 2 of Google Doc = user's private notes, ignore.
+
 ## Open Questions (still to confirm)
-- Per-dozen: confirm whole dozens only; how loose pieces get credited later. (affects payroll calc)
-- Outside: who enters which quantity first; what if logged vs verified differ (assumed Admin count wins).
-- Operations per employee: user said employees pick from a fixed in-app list AND that Admin decides which operations inside/outside employees do. Conflict: which applies? (affects data model `employee_operations`)
-- Google Doc: user's "Open Scope Decision" says inventory/orders may be added later, but our Scope lists them as out of scope for now – align wording. Tab 2 of the Doc not yet read.
-- PIN strength: lockout rules; stronger password for Admin/Super Admin?
-- Exact contents of Admin vs Super Admin analytics and report list.
-- Early payout: payout date rules; employee sees pending request.
-- Pay for approved entries rejected after payment? (assumed locked + adjustments)
-- Data retention period; backup plan (Supabase free tier has no restore).
+- Google Doc: user's "Open Scope Decision" says inventory/orders may be added later, but our Scope lists them as out of scope for now - align wording.
+- Employee sees pending early-payout request? (assumed yes)
 - Hosting for the web portal; one or two Supabase projects (dev/prod).
-- Polo Straight prices (needed before payroll testing).
+- True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only).
+- Where the 3-weekly reports are stored/who downloads them (assumed Supabase Storage, Admin + Super Admin).
 - Documentation gaps: no wireframes/diagrams yet; "Prepared by" on the title page says "Ken" (full name/logo not given).
 
 ## Next Steps
-1. User answers the open questions above (per-dozen, outside count, operations per employee first).
-2. Read Tab 2 of the Google Doc; align scope wording; keep Doc and `.md` in sync.
-3. Add wireframes per module as each module is designed.
-4. Sprint 0: Supabase project (dev/prod) + Flutter project setup. Then Sprint 1 (accounts/login).
-5. Commit and push to GitHub when the user asks (remote `origin` = https://github.com/pitarde/D-Garments-System, branch `main`).
+1. Align Google Doc scope wording with the user's Open Scope Decision; keep Doc and `.md` in sync.
+2. Add wireframes per module as each module is designed.
+3. Sprint 0: Supabase project (dev/prod) + Flutter project setup. Then Sprint 1 (accounts/login).
+4. Commit and push to GitHub when the user asks (remote `origin` = https://github.com/pitarde/D-Garments-System, branch `main`).
 
 ## Session Log
 ### 2026-12-15 – Session 1
@@ -71,4 +75,6 @@ Planning – first full draft of the system documentation is complete in the Goo
 - User shared a Google Doc link for editing; see Docs Index.
 - User clarified purpose: .md = session progress memory; Google Doc = system documentation. Appended all remaining sections (per user's 6-section format) to Tab 1 of the Google Doc and verified by export.
 - Added a Title page at the top of Tab 1 (title, System Documentation, prepared for Dina's Garments, prepared by Ken, Draft 0.1, 2026-12-15, planning phase, platforms) followed by a page break; original title line was replaced by it. Doc is 16 pages.
+- Answered open questions (whole dozens; Admin's count wins; operations per job role; lock + adjustment). Updated 02, 03, this file, and the Google Doc (assumption bullet + data model table row `job_role_operations`) using Docs Find & replace (Ctrl+H; "Replace all" may show an "all tabs" confirm dialog; take a screenshot after each replace). Faster method for later Doc edits: open Ctrl+H, then in JS set the two dialog inputs (`input[aria-label=Maghanap]` = find, next input = replace) with the native value setter + input event, dispatch mousedown/mouseup/click on the "Palitan lahat" element, then click "OK" in the "Palitan sa lahat ng tab?" confirm; verify with the txt export. Find strings must be in one paragraph and avoid curly apostrophes.
 - Pushed root folder to GitHub (commit e41219b). Reviewed progress; fixed stale SECOND_BRAIN sections, added the Doc/.md sync rule to CLAUDE.md.
+- Answered round 4: leftovers to Dina, verified qty only for fixing errors, 5-try lockout (15 min) + stronger password for Admin/Super Admin, early-payout reset, analytics types, retention = keep all data + 3-weekly Excel/PDF archive (no reset). Updated 02, 03, 05 and the Google Doc.

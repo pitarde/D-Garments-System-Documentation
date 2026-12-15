@@ -3,7 +3,7 @@ Status: DRAFT v0.1 (2026-12-15).
 
 ## 1. Login and Account Recovery
 - Login: username + **6-digit PIN** (mapped to a Supabase Auth account behind the scenes).
-- Risk: 6 digits is weak on its own. Mitigations: failed-attempt lockout and rate limiting; PIN checked server-side; Super Admin and Admin should use a stronger password on the web portal **[TBC: Ken to decide]**.
+- Risk: 6 digits is weak on its own. Mitigations: lock after **5 wrong attempts for 15 minutes** (Super Admin can unlock employees sooner); PIN checked server-side; **Admin and Super Admin use a stronger password** (confirmed 2026-12-15).
 - Recovery: employee asks Super Admin to reset PIN; forced PIN change at next login. No self-service email recovery for employees.
 - Super Admin recovery: Supabase account of Ken is the root of trust; keep it secured with strong password and 2FA.
 
@@ -27,10 +27,10 @@ Status: DRAFT v0.1 (2026-12-15).
 ## 5. Data Privacy and Retention
 - Data stored: names, usernames, payment preference, GCash number (optional), output and payment records.
 - Collect only what's needed; access limited by role; no data shared with third parties.
-- Payroll and payment records retained long-term **[TBC retention period, e.g. 5+ years]**.
+- Retention (confirmed 2026-12-15): all data stays in the database through the year and beyond; nothing is auto-deleted and screens do not reset. Every 3 weeks the system saves a full Excel + PDF report as an archive.
 - Transport over HTTPS; secrets (service keys) never shipped in the app; only the public anon key is used with RLS.
 
 ## 6. Backup and Recovery
-- Supabase automatic backups depend on plan; the free tier has none usable for restore **[TBC: consider Pro plan or scheduled exports]**.
+- Supabase automatic backups depend on plan; the free tier has none usable for restore The 3-weekly Excel/PDF reports are a readable archive, not a database restore. **[TBC: consider Pro plan or scheduled database exports for true restore]**.
 - Proposed: weekly export of key tables to a file Ken keeps safely (offsite), plus a restore test before go-live.
 - Recovery steps documented in 06 and tested once before production.
