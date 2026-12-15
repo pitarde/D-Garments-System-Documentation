@@ -10,6 +10,11 @@ This file is loaded automatically at the start of every session.
 - Update `SECOND_BRAIN.md`: current status, decisions made, changes done, next steps, and append an entry to the Session Log.
 - Keep all documentation as `.md` files in the project root (`D-Garments-System`).
 
+## Documentation rules
+- The `.md` files are progress memory/working notes. The official system documentation is the Google Doc (link in `SECOND_BRAIN.md`), following the user's 6-section format.
+- When a decision or requirement changes, update both the relevant `.md` and the Google Doc. Never overwrite the user's own text in the Doc; keep assumptions marked as such until confirmed.
+- Commit and push to GitHub (`origin`, branch `main`) only when the user asks.
+
 ## Project summary
 - Garments management system: cross-platform app (Flutter) + admin website/portal (Flutter web).
 - Backend/database: Supabase (to be discussed after the user's docs are read).

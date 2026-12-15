@@ -10,7 +10,12 @@ Persistent project memory. Read this first in every new session; update it befor
 - **Workflow:** user prompts in Claude Code desktop; runs/tests in VS Code.
 
 ## Current Phase
-Planning – first full draft of all docs written (v0.1/v0.2). Waiting on user review/answers to remaining questions. User also shared a Google Doc to edit (see below).
+Planning – first full draft of the system documentation is complete in the Google Doc (title page + all 6 sections) and mirrored in the `.md` files. Repo pushed to GitHub (pitarde/D-Garments-System, branch `main`). Waiting on the user to answer the open questions below before Sprint 0.
+
+## Purpose of each file (user's rule)
+- `.md` files in root = progress memory / working notes for Claude sessions.
+- Google Doc = the official system documentation (follows the user's 6-section format).
+- When a decision changes, update BOTH the relevant `.md` and the Google Doc (never overwrite the user's own text in the Doc).
 
 ## Docs Index
 - `01-Project-Overview.md` – intro, problem, objectives, scope, decisions, definitions
@@ -39,8 +44,10 @@ Planning – first full draft of all docs written (v0.1/v0.2). Waiting on user r
 - No deductions/bonuses now (future). First garment: Uniform (Polo Straight), 14 operations: Collar prep to body, Join Shoulder, Attach Sleeve, Side Close, Prep Sleeve, Overlock Placket, Pocket, Hemming, Button Hole, Marking, Button Sew, Trim, Packing, QC. Many more styles later; prices supplied later.
 
 ## Open Questions (still to confirm)
-- Per-dozen: confirm whole dozens only; how loose pieces get credited later.
+- Per-dozen: confirm whole dozens only; how loose pieces get credited later. (affects payroll calc)
 - Outside: who enters which quantity first; what if logged vs verified differ (assumed Admin count wins).
+- Operations per employee: user said employees pick from a fixed in-app list AND that Admin decides which operations inside/outside employees do. Conflict: which applies? (affects data model `employee_operations`)
+- Google Doc: user's "Open Scope Decision" says inventory/orders may be added later, but our Scope lists them as out of scope for now – align wording. Tab 2 of the Doc not yet read.
 - PIN strength: lockout rules; stronger password for Admin/Super Admin?
 - Exact contents of Admin vs Super Admin analytics and report list.
 - Early payout: payout date rules; employee sees pending request.
@@ -48,12 +55,14 @@ Planning – first full draft of all docs written (v0.1/v0.2). Waiting on user r
 - Data retention period; backup plan (Supabase free tier has no restore).
 - Hosting for the web portal; one or two Supabase projects (dev/prod).
 - Polo Straight prices (needed before payroll testing).
-- How user wants Google Doc used (which sections to copy/edit).
+- Documentation gaps: no wireframes/diagrams yet; "Prepared by" on the title page says "Ken" (full name/logo not given).
 
 ## Next Steps
-1. User reviews docs 01–06 and answers open questions.
-2. Resolve Google Doc access; sync content there if wanted.
-3. Finalize docs, then Sprint 0 (Supabase + Flutter setup).
+1. User answers the open questions above (per-dozen, outside count, operations per employee first).
+2. Read Tab 2 of the Google Doc; align scope wording; keep Doc and `.md` in sync.
+3. Add wireframes per module as each module is designed.
+4. Sprint 0: Supabase project (dev/prod) + Flutter project setup. Then Sprint 1 (accounts/login).
+5. Commit and push to GitHub when the user asks (remote `origin` = https://github.com/pitarde/D-Garments-System, branch `main`).
 
 ## Session Log
 ### 2026-12-15 – Session 1
@@ -62,3 +71,4 @@ Planning – first full draft of all docs written (v0.1/v0.2). Waiting on user r
 - User shared a Google Doc link for editing; see Docs Index.
 - User clarified purpose: .md = session progress memory; Google Doc = system documentation. Appended all remaining sections (per user's 6-section format) to Tab 1 of the Google Doc and verified by export.
 - Added a Title page at the top of Tab 1 (title, System Documentation, prepared for Dina's Garments, prepared by Ken, Draft 0.1, 2026-12-15, planning phase, platforms) followed by a page break; original title line was replaced by it. Doc is 16 pages.
+- Pushed root folder to GitHub (commit e41219b). Reviewed progress; fixed stale SECOND_BRAIN sections, added the Doc/.md sync rule to CLAUDE.md.
