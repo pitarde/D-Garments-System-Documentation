@@ -21,7 +21,7 @@ Status: DRAFT v0.1 (2026-12-15). Technology choices are proposals for Ken's appr
 | Local storage (offline) | SQLite via Drift | Reliable queries and a sync outbox. |
 | Localization | Flutter `intl` / ARB files (en, fil) | Built-in. |
 | Exports | PDF and Excel generated in app/portal (packages `pdf`, `excel`) | No server cost. |
-| Environments | Separate Supabase projects for dev and production | Safe testing. **[TBC: free tier ok?]** |
+| Environments | One Supabase project during development and testing; data is wiped before launch for a clean start (confirmed 2026-12-15). Note: free projects pause after a period of inactivity, and security rules must be in place from the start because real data comes later. | Simple; avoids managing two projects. |
 
 ### Project layout (to be created at development start)
 Single Flutter project with feature folders (`auth`, `catalog`, `output`, `outside`, `payroll`, `analytics`, `admin`), shared `core` (database, sync, i18n, theme). Role decides which UI loads: Employee-Inside, Employee-Outside, Admin, Super Admin.

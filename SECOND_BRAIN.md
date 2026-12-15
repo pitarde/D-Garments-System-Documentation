@@ -10,7 +10,7 @@ Persistent project memory. Read this first in every new session; update it befor
 - **Workflow:** user prompts in Claude Code desktop; runs/tests in VS Code.
 
 ## Current Phase
-Planning – first full draft of the system documentation is complete in the Google Doc (title page + all 6 sections) and mirrored in the `.md` files. Repo pushed to GitHub (pitarde/D-Garments-System, branch `main`). Waiting on the user to answer the open questions below before Sprint 0.
+Planning COMPLETE (gaps closed 2026-12-15); next is Sprint 0 setup. Earlier note: first full draft of the system documentation is complete in the Google Doc (title page + all 6 sections) and mirrored in the `.md` files. Repo pushed to GitHub (pitarde/D-Garments-System, branch `main`). Waiting on the user to answer the open questions below before Sprint 0.
 
 ## Purpose of each file (user's rule)
 - `.md` files in root = progress memory / working notes for Claude sessions.
@@ -54,16 +54,21 @@ Planning – first full draft of the system documentation is complete in the Goo
 - Retention: user wants data across the whole year to learn the business. NO deletion, NO screen reset. Every 3 weeks the system auto-saves a full Excel + PDF report as archive. (CONFIRMED 2026-12-15; storage location = Supabase Storage is an assumption). The earlier "reset to 0 after 3 weeks" idea was rejected by the user.
 - Polo Straight prices: user will add during development. Tab 2 of Google Doc = user's private notes, ignore.
 
+- Early payout request: employee sees it with status (pending / approved with date / declined / paid). (CONFIRMED 2026-12-15)
+- Supabase: ONE project for development + testing; data wiped before launch for a clean start. (CONFIRMED 2026-12-15) Caveats: free projects pause when inactive; RLS/security must exist from the start; keep schema as migration files so a wipe/rebuild is easy; take an export before wiping anything that matters.
+- Web portal hosting: Netlify free plan. (CONFIRMED 2026-12-15)
+- Google Doc scope wording aligned with the user's Open Scope Decision (inventory/orders considered during development).
+
+- RULE (user, 2026-12-15): only suggest FREE software/services; this is a simple family-business project. Current stack is all free: Flutter, VS Code, Supabase free tier (500 MB DB, 1 GB storage, pauses when idle, no backups), Netlify free, Riverpod, Drift, pdf + excel packages, Android emulator.
+
 ## Open Questions (still to confirm)
-- Google Doc: user's "Open Scope Decision" says inventory/orders may be added later, but our Scope lists them as out of scope for now - align wording.
-- Employee sees pending early-payout request? (assumed yes)
-- Hosting for the web portal; one or two Supabase projects (dev/prod).
-- True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only).
+- True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only) - revisit before launch.
 - Where the 3-weekly reports are stored/who downloads them (assumed Supabase Storage, Admin + Super Admin).
-- Documentation gaps: no wireframes/diagrams yet; "Prepared by" on the title page says "Ken" (full name/logo not given).
+- Documentation gaps: no wireframes/diagrams yet (add per module); "Prepared by" on the title page says "Ken" (full name/logo not given).
+- Needed from user for Sprint 0: Supabase project URL + public anon key (never the service key/DB password); confirm Flutter SDK / Android device availability.
 
 ## Next Steps
-1. Align Google Doc scope wording with the user's Open Scope Decision; keep Doc and `.md` in sync.
+1. Keep Doc and `.md` in sync.
 2. Add wireframes per module as each module is designed.
 3. Sprint 0: Supabase project (dev/prod) + Flutter project setup. Then Sprint 1 (accounts/login).
 4. Commit and push to GitHub when the user asks (remote `origin` = https://github.com/pitarde/D-Garments-System, branch `main`).
@@ -78,3 +83,4 @@ Planning – first full draft of the system documentation is complete in the Goo
 - Answered open questions (whole dozens; Admin's count wins; operations per job role; lock + adjustment). Updated 02, 03, this file, and the Google Doc (assumption bullet + data model table row `job_role_operations`) using Docs Find & replace (Ctrl+H; "Replace all" may show an "all tabs" confirm dialog; take a screenshot after each replace). Faster method for later Doc edits: open Ctrl+H, then in JS set the two dialog inputs (`input[aria-label=Maghanap]` = find, next input = replace) with the native value setter + input event, dispatch mousedown/mouseup/click on the "Palitan lahat" element, then click "OK" in the "Palitan sa lahat ng tab?" confirm; verify with the txt export. Find strings must be in one paragraph and avoid curly apostrophes.
 - Pushed root folder to GitHub (commit e41219b). Reviewed progress; fixed stale SECOND_BRAIN sections, added the Doc/.md sync rule to CLAUDE.md.
 - Answered round 4: leftovers to Dina, verified qty only for fixing errors, 5-try lockout (15 min) + stronger password for Admin/Super Admin, early-payout reset, analytics types, retention = keep all data + 3-weekly Excel/PDF archive (no reset). Updated 02, 03, 05 and the Google Doc.
+- Closed planning gaps: payout status visible, one Supabase project (wiped before launch), Netlify hosting, scope wording aligned. Planning phase complete; next is Sprint 0.

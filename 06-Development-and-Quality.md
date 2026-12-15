@@ -22,7 +22,7 @@ Status: DRAFT v0.1 (2026-12-15).
 - Each module accepted by Ken (and Dina for Admin features).
 
 ## 4. Deployment and Environments
-- Dev and production Supabase projects. Android app installed via APK (Play Store optional later). Web portal hosted on a free static host (e.g. Firebase Hosting / Netlify / Vercel) **[TBC]**.
+- One Supabase project is used for development and testing; its data is wiped before launch so the system starts clean (confirmed 2026-12-15). Android app installed via APK (Play Store optional later). Web portal hosted on Netlify (free plan, confirmed 2026-12-15).
 - Database changes kept as migration SQL files in the repo.
 - Git repo for source and docs; commit per sprint.
 

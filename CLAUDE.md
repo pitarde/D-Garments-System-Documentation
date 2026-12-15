@@ -15,6 +15,9 @@ This file is loaded automatically at the start of every session.
 - When a decision or requirement changes, update both the relevant `.md` and the Google Doc. Never overwrite the user's own text in the Doc; keep assumptions marked as such until confirmed.
 - Commit and push to GitHub (`origin`, branch `main`) only when the user asks.
 
+## Tooling rule
+- This is a simple family-business project: only suggest and use FREE software, services and packages (free tiers are fine if they are enough). Say so when something would cost money, and offer a free alternative.
+
 ## Project summary
 - Garments management system: cross-platform app (Flutter) + admin website/portal (Flutter web).
 - Backend/database: Supabase (to be discussed after the user's docs are read).

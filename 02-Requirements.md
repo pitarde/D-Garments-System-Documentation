@@ -58,6 +58,7 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 - FR-20 Payroll week runs **Monday to Sunday**; payday is **Sunday**.
 - FR-21 Weekly payroll per employee = Σ (approved quantity × rate applicable on the work date).
 - FR-22 Early payout: an employee requests it; Admin manages the request and the payout date. Early payout always pays **all** approved, not yet paid output of that employee; no custom amount.
+- FR-22a The employee can see their early-payout request and its status (pending, approved with payout date, declined, paid). **[Confirmed 2026-12-15]**
 - FR-23 Each approved entry can be paid exactly once. After an early payout the employee's earnings and output show 0; work done afterwards earns again and is paid on the next payout or on Sunday. **[Confirmed 2026-12-15]**
 - FR-24 Admin records every payment: amount, date, method (Cash or GCash), note/reference. The system records payments; it does not send money.
 - FR-25 Paid and locked entries cannot be changed. Mistakes are fixed with a correcting adjustment record applied in the next payout. **[Confirmed 2026-12-15]**
@@ -80,7 +81,7 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 - **Performance:** ~31 users now; design for several times that.
 - **Availability:** mobile app usable offline; web portal needs internet.
 - **Devices:** Android phones for employees and Admin (Flutter keeps iOS possible later); modern desktop browsers for Super Admin.
-- **Maintainability:** Ken maintains the system; use standard, documented tools; separate dev and production environments.
+- **Maintainability:** Ken maintains the system; use standard, documented tools; a single Supabase project is used during development and testing; its data is wiped before launch to start clean (confirmed 2026-12-15).
 
 ## 4. Business Rules
 - BR-1 Only **approved/verified good** pieces are paid.
