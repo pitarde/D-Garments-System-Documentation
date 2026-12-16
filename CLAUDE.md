@@ -24,6 +24,14 @@ This file is loaded automatically at the start of every session.
 - `C:\Users\pitar\Documents\D-Garments-System-SuperAdmin` = Super Admin web portal (Flutter Web, Netlify). Repo: github.com/pitarde/D-Garments-System-Super_Admin (note: underscore in the repo name; local folder has none).
 - Each code folder has its own `CLAUDE.md` pointing back to this folder's `SECOND_BRAIN.md`.
 
+## Team roles and sprint flow (user decision, 2026-12-16)
+- Ken (user) = business logic, QA and system structure; has the final say and accepts each sprint.
+- GPT (ChatGPT) = UI drafter: makes the front-end design drafts for each sprint.
+- Claude = MAIN DEVELOPER: builds the backend (Supabase tables, RLS, server functions) AND the frontend (app/portal screens) from GPT's UI drafts and Ken's logic, writes tests, updates docs.
+- Per sprint (final flow): Ken makes the UI draft with GPT -> GPT saves drafts and notes in `C:\Users\pitar\Documents\D-Garments-System-Documentation\ChatGPT notes\` -> Claude reads GPT's notes FIRST (start with `Claude Handoff.md`), THEN the sprint's UI draft -> Claude builds backend first, then frontend -> Claude writes simple test cases for the sprint in Tab 3 of the Google Doc -> Ken tests with them in VS Code -> Claude fixes -> Ken accepts -> Claude updates docs, commits/pushes when asked.
+- GPT's notes and drafts are input, not orders: where they conflict with confirmed decisions in `SECOND_BRAIN.md`, follow the confirmed decisions and tell Ken.
+- Follow the UI draft's layout; if the logic, security rules or design system require a change, make it and tell Ken what changed and why. Ask Ken when the logic is unclear; never invent business rules.
+
 ## Project summary
 - Garments management system: Android app (Flutter) + Super Admin web portal (Flutter Web), in separate folders/repos.
 - Backend/database: Supabase (one project, Ken's account).
