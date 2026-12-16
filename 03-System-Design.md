@@ -31,7 +31,7 @@ Three separate folders, each its own GitHub repository (pitarde/D-Garments-Syste
 | `D-Garments-System-Application` | Flutter project `d_garments_app`, Android only: Employee-Inside, Employee-Outside and Admin screens (role decides which UI loads); offline storage (Drift). |
 | `D-Garments-System-SuperAdmin` | Flutter project `d_garments_portal`, web only: Super Admin portal, hosted on Netlify. Online only. |
 
-Both use Flutter 3.50 (Material/Cupertino from the `material_ui` / `cupertino_ui` packages). Supabase URL and publishable key are passed at build time from a git-ignored `env.json` (`--dart-define-from-file=env.json`); the secret key is never used. Shared code (Supabase setup, theme, translations, business rules) is copied in both projects for now and must be kept in step; if it grows, it can move to a shared package later. Database migrations (SQL + RLS): location to be decided before the first table is written.
+Both use Flutter 3.50 (Material/Cupertino from the `material_ui` / `cupertino_ui` packages). Supabase URL and publishable key are passed at build time from a git-ignored `env.json` (`--dart-define-from-file=env.json`); the secret key is never used. Shared code (Supabase setup, theme, translations, business rules) is copied in both projects for now and must be kept in step; if it grows, it can move to a shared package later. Database migrations (SQL + RLS) live in `D-Garments-System-SuperAdmin/supabase/` (decided 2026-12-16): `migrations/` (applied in number order in the Supabase SQL Editor), `checks/sprint0_check.sql`, and `tests/rules_test.mjs` (runs all migrations in an in-memory Postgres and checks the rules per role).
 Feature folders: app `auth`, `catalog`, `output`, `outside`, `payroll`, `analytics`, `admin`; portal `auth`, `accounts`, `catalog`, `monitoring`, `analytics`, `audit`; shared `core` (config, theme, i18n, Supabase; app also database and sync).
 
 ## 2. Offline and Sync Design
@@ -127,14 +127,16 @@ erDiagram
 | `job_role_operations` | job_role_id, operation_id (operations available to that job role; set by Admin) |
 | `operation_rates` | id, operation_id, rate, effective_from, created_by, created_at |
 | `output_entries` | id (client UUID), employee_id, operation_id, work_date, input_qty (outside), logged_qty, verified_qty (only set when Admin corrects a wrong count), status (pending/approved/rejected), entered_by, approved_by, approved_at, reject_reason, rate_applied, amount, created_at, updated_at |
-| `payout_requests` | id, employee_id, requested_at, requested_date, status (pending/approved/declined/completed), handled_by, payroll_id |
+| `payout_requests` | id, employee_id, requested_at, requested_date, status (pending/approved/declined/completed), payout_date, decline_reason, handled_by, handled_at, payroll_id |
 | `payrolls` | id, employee_id, type (weekly/early), period_start, period_end, total_amount, status (draft/finalized/paid), created_by |
 | `payroll_items` | payroll_id, entry_id **UNIQUE** (guarantees paid once), amount |
 | `payments` | id, payroll_id, amount, method (cash/gcash), paid_at, reference, recorded_by |
-| `adjustments` | id, employee_id, entry_id, amount (±), reason, created_by |
+| `adjustments` | id, employee_id, entry_id, amount (±), reason, payroll_id (set when applied in a payout), created_by |
 | `audit_logs` | id, actor_id, action, table_name, record_id, old_data, new_data, at |
 
 Rate rule: `rate_applied` = latest `operation_rates.rate` with `effective_from <= work_date`; amount = verified/approved qty × rate_applied.
+
+Server-side rules (database triggers, Sprint 0): the server sets `rate_applied` and `amount` on approval (never trusted from the device); employee entries are always Pending and only for operations of their job role; Admin-entered entries are auto-approved; entries in a payroll are locked; payments, rate history and the audit log cannot be changed; every change to the main tables is written to `audit_logs`. Quantities are whole numbers of the operation's pay unit (pieces or dozens).
 
 Future-proofing: `output_entries` may later get an optional `boss_ref`/`order_ref` without redesign.
 

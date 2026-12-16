@@ -40,7 +40,7 @@ Status: DRAFT v0.1 (2026-12-15).
 
 ## 4. Deployment and Environments
 - One Supabase project is used for development and testing; its data is wiped before launch so the system starts clean (confirmed 2026-12-15). Android app installed via APK (Play Store optional later). Web portal hosted on Netlify (free plan, confirmed 2026-12-15).
-- Database changes kept as migration SQL files in the repo.
+- Database changes kept as migration SQL files in `D-Garments-System-SuperAdmin/supabase/migrations/`; run the automatic rules test (`supabase/tests`, `npm test`) before applying a new migration.
 - Git repo for source and docs; commit per sprint.
 
 ## 5. User Training and Support

@@ -86,7 +86,16 @@ SPRINT 0 IN PROGRESS (started 2026-12-15): app and Super Admin portal created as
 - Android build needs NDK 28.2.13676358 (installed 2026-12-16 via the new Android CLI: `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\android.exe sdk install ndk/<version>`; the old sdkmanager could not). Gradle also installed CMake 3.22.1.
 - Testing device: user's OWN Android phone (USB debugging); Pixel_6 AVD stays as backup.
 - The earlier single-project version (app + web in the docs root) was pushed in docs-repo commit d12dd0d and then removed from the docs folder.
-- Still to do in Sprint 0: decide where database migrations live; tables as migration SQL with RLS; Drift offline skeleton in the app; (done 2026-12-16: first commits pushed, app 74e93fd, portal 1227cbf).
+- DATABASE (2026-12-16, user decision: files in SuperAdmin repo `supabase/`): 4 migrations written and tested locally (NOT yet applied to Supabase; Ken applies them in the SQL Editor in number order, then runs `checks/sprint0_check.sql`):
+  1. `..._core_schema.sql` 13 tables (data model in 03) + enums + constraints (employee needs worker_type + job_role; reject needs reason; approved entries must be priced).
+  2. `..._security_rules.sql` RLS on all tables; helpers `app_role()`, `is_admin()`, `is_super_admin()`, `is_staff()`, `is_active_employee()`; anon has no table access.
+  3. `..._business_rules.sql` triggers: output entry guard (employee forced Pending/unpriced, job-role operations only, Admin entry auto-approved, server pricing via `rate_on()` at approval), payroll lock, immutable payments/rates/audit, audit log on 12 tables.
+  4. `..._seed_catalog.sql` job roles Sewer (piece), Trimmer (dozen), Folder (dozen); garment "Uniform – Polo Straight" with 14 operations; Trim = dozen, others piece [TBC Ken in Sprint 2; also which operation Folders record]. No prices.
+  - `supabase/tests/rules_test.mjs` (PGlite, `npm test`): 41 checks ALL PASSED 2026-12-16. Add a test for every new rule.
+  - Auth trick for later: rows with no signed-in user (SQL Editor, service role) skip role rules.
+- Drift offline skeleton moved to Sprint 1 (first data to cache = the signed-in profile).
+- Sprint 0 test cases written in Google Doc TAB 3 (S0-01..S0-11, tab id `t.b3hd3uo9cnox`).
+- Google Doc quirk: the first "Replace all" that shows the "Replace across all tabs?" confirm sometimes does not apply; always verify with the txt export and retry (the retry applies without a confirm). Default txt export contains all tabs; `&tab=t.0` / `&tab=t.b3hd3uo9cnox` exports one tab.
 
 ## Open Questions (still to confirm)
 - True database backup/restore (Supabase free tier has none; 3-weekly reports are an archive only) - revisit before launch.
@@ -96,7 +105,7 @@ SPRINT 0 IN PROGRESS (started 2026-12-15): app and Super Admin portal created as
 ## Next Steps
 1. Keep Doc and `.md` in sync.
 2. Add wireframes per module as each module is designed.
-3. Finish Sprint 0: user runs the app on their own phone (USB debugging) and the portal in Edge; user creates the two GitHub repos; then database tables as migration SQL files with RLS (Supabase CLI or SQL editor, decide), plus Drift offline DB skeleton. Then Sprint 1 (accounts/login).
+3. Finish Sprint 0: Ken applies the 4 migrations in the Supabase SQL Editor and runs the Sprint 0 test cases in Google Doc Tab 3 (app on own phone, portal in Edge, database check). Then Sprint 1 (accounts/login) once GPT's UI drafts are in `ChatGPT notes/`.
 4. Commit and push to GitHub when the user asks (docs `origin` = https://github.com/pitarde/D-Garments-System-Documentation; app = https://github.com/pitarde/D-Garments-System-Application; portal = https://github.com/pitarde/D-Garments-System-Super_Admin; branch `main`).
 
 ## Session Log
@@ -123,3 +132,4 @@ SPRINT 0 IN PROGRESS (started 2026-12-15): app and Super Admin portal created as
 - Verified all three folders/repos after the docs folder rename (clean, analyze + tests pass). Explained frontend/backend per sprint. Recorded team roles + sprint flow (Ken logic/QA/structure, GPT UI drafts, Claude main developer) in 06, this file, all CLAUDE.md files and the Google Doc.
 - Google Doc editing note (2026-12-16): the built-in browser is now signed in to Ken's Google account, so the Docs UI is ENGLISH (Find and replace: `input[aria-label=Find]`, buttons "Replace all" / "Next", confirm "OK"); version history is available. Do NOT type into the Ctrl+F find bar with keystrokes: the text went into the title page once (fixed and verified identical by txt export). To insert content: set the Find input by JS, click "Next", close the dialog, press Right then Enter, then dispatch a synthetic `paste` with text/html on `.docs-texteventtarget-iframe`'s contenteditable; verify by diffing the txt export.
 - Recorded the final sprint flow: GPT drafts/notes live in `ChatGPT notes/`; Claude reads notes, then drafts, builds backend+frontend, then writes test cases in Google Doc Tab 3 per sprint. Read GPT's `Claude Handoff.md` (no UI drafts yet; some of its facts are older than our decisions).
+- Sprint 0 database built in SuperAdmin `supabase/` (4 migrations, check script, README, PGlite rules test 41/41 PASS). Wrote Sprint 0 test cases in Google Doc Tab 3; updated the Doc's deployment line (migrations location). Updated 03, 06 and this file.
