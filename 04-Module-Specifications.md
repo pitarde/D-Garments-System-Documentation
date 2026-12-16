@@ -3,9 +3,10 @@ Status: DRAFT v0.1 (2026-12-15). Modules are the Agile units; each is built, tes
 
 ## M1 – Accounts, Login and Profiles
 - **Users:** Super Admin (manage), all (login).
-- **Inputs:** name, username, role, worker type, job role, payment preference, initial PIN.
-- **Process:** create account in Supabase Auth + `profiles`; 6-digit PIN login; account switcher on shared devices; PIN reset by Super Admin; deactivate instead of delete.
-- **Outputs:** active accounts, session per account.
+- **Inputs:** Sign-up request (full name, Gmail, mobile number, address, worker type, job role); account details set by the Super Admin (username = name with spaces, role, payment preference); employee-editable profile fields (mobile, address, payment method, GCash number, language).
+- **Process (updated 2026-12-16):** Sign-up request → Super Admin approves and registers the account (invite email via Gmail SMTP) or declines with a reason; app login = Google sign-in with the registered Gmail only (no PIN), stay signed in, Log out, recent accounts list (Google again), automatic logout after 15 days unused; Super Admin portal login = Gmail + strong password with email reset; deactivate / reactivate / delete (delete only without history); one Super Admin, several Admins.
+- **Outputs:** active accounts, sign-up requests and their status, one session per device and account, inactive-account flags for the Super Admin.
+- **Database (new migration in Sprint 1):** usernames with spaces; `profiles` + email, mobile number, address, `last_seen_at`; `registration_requests` table; only-one-Super-Admin rule; link the account to the registered Gmail at first Google sign-in.
 
 ## M2 – Garments, Operations and Price List
 - **Users:** Super Admin (edit), Admin (view).
@@ -48,7 +49,7 @@ Status: DRAFT v0.1 (2026-12-15). Modules are the Agile units; each is built, tes
 | Sprint | Content |
 |---|---|
 | 0 | Supabase project, Flutter project, CI-free dev setup, theme, i18n, auth skeleton |
-| 1 | M1 Accounts and login (PIN, account switching) |
+| 1 | M1 Accounts and login (sign-up requests, Google sign-in, profiles) |
 | 2 | M2 Price list and catalog |
 | 3 | M3 Inside entry and review (with offline sync) |
 | 4 | M4 Outside work and delivery |

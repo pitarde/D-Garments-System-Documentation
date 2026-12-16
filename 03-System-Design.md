@@ -47,7 +47,7 @@ Feature folders: app `auth`, `catalog`, `output`, `outside`, `payroll`, `analyti
 ### 3.1 Inside employee records output
 ```mermaid
 sequenceDiagram
-  Employee->>App: Login (PIN)
+  Employee->>App: Open app (already signed in with Google)
   Employee->>App: Choose garment, operation, date, quantity
   App->>Local DB: Save entry (Pending)
   App-->>Supabase: Sync when online
@@ -84,9 +84,9 @@ Admin selects employee, enters or corrects output; saved as Approved, `entered_b
 ## 4. Use Cases (summary)
 | ID | Actor | Use case |
 |---|---|---|
-| UC-1 | Super Admin | Create/manage accounts, reset PIN |
+| UC-1 | Super Admin | Review sign-up requests; create, deactivate, reactivate, delete accounts |
 | UC-2 | Super Admin | Manage garments, operations, rates |
-| UC-3 | Employee | Log in, switch account |
+| UC-3 | Employee / Admin | Send sign-up request; log in with Google; log out; edit own profile |
 | UC-4 | Employee | Record output |
 | UC-5 | Outside employee | Record input and output |
 | UC-6 | Admin | Approve/reject entries |
@@ -99,10 +99,11 @@ Admin selects employee, enters or corrects output; saved as Approved, `entered_b
 | UC-13 | Super Admin | View audit trail and data monitoring |
 
 ## 5. Screens (wireframe list; sketches come per module)
-- **Employee (Inside):** PIN login/account switcher, Home (today + week earnings), Add output, My entries, Earnings/payslips, Request payout, Settings (language).
-- **Employee (Outside):** Login, Home, Log input received, Log output done, Delivery status, Earnings, Request payout.
+- **App start (all app users):** Welcome (Login / Sign up), Sign-up form, Request status, Google login with recent accounts, My profile.
+- **Employee (Inside):** Home (today + week earnings), Add output, My entries, Earnings/payslips, Request payout, Settings (language).
+- **Employee (Outside):** Home, Log input received, Log output done, Delivery status, Earnings, Request payout.
 - **Admin:** Dashboard, Pending review, Verify delivery, Enter output for employee, Employees (view), Payroll (week, early), Payout requests, Payments, Admin analytics, Audit log (own).
-- **Super Admin (web):** Dashboard analytics, Accounts, Garments & operations, Price list with history, Reports/export, Data monitor, Audit trail.
+- **Super Admin (web):** Login (Gmail + password, forgot password), Dashboard analytics, Sign-up requests, Accounts (create/edit, deactivate/reactivate/delete, 15-day inactive flags), Garments & operations, Price list with history, Reports/export, Data monitor, Audit trail.
 
 ## 6. Data Model (Postgres)
 ```mermaid
@@ -121,6 +122,7 @@ erDiagram
 | Table | Key columns |
 |---|---|
 | `profiles` | id (= auth user), username, full_name, role (employee/admin/super_admin), worker_type (inside/outside), job_role_id, payment_pref (cash/gcash), gcash_no, language, is_active |
+| `registration_requests` (Sprint 1, planned) | id, full_name, email, mobile_no, address, worker_type, job_role_id, status (pending/approved/declined), decline_reason, reviewed_by, reviewed_at, created_at |
 | `job_roles` | id, name (Sewer, Trimmer, Folder…), default pay_unit |
 | `garments` | id, name (Polo Straight…), is_active |
 | `operations` | id, garment_id, name, sequence, pay_unit (piece/dozen), is_active |
@@ -133,6 +135,8 @@ erDiagram
 | `payments` | id, payroll_id, amount, method (cash/gcash), paid_at, reference, recorded_by |
 | `adjustments` | id, employee_id, entry_id, amount (±), reason, payroll_id (set when applied in a payout), created_by |
 | `audit_logs` | id, actor_id, action, table_name, record_id, old_data, new_data, at |
+
+Planned Sprint 1 changes to `profiles`: username may contain spaces; add email (registered Gmail), mobile_no, address, last_seen_at (15-day automatic logout).
 
 Rate rule: `rate_applied` = latest `operation_rates.rate` with `effective_from <= work_date`; amount = verified/approved qty × rate_applied.
 

@@ -7,7 +7,7 @@ Role list is final for now; more may be added later.
 | Capability | Employee (Inside) | Employee (Outside) | Admin (Dina) | Super Admin (Ken) |
 |---|---|---|---|---|
 | Platform | Android app | Android app (different interface) | App | Web portal |
-| Log in with 6-digit PIN, switch account on shared device | Yes | Yes | Yes | Yes (web login) |
+| Log in with registered Google account (stay signed in; Log out to switch accounts) | Yes | Yes | Yes | Web portal: Gmail + strong password |
 | Record own output (choose operation, quantity) | Yes | Yes (input received + output done) | – | – |
 | View own output, earnings, payment history | Yes | Yes | – | – |
 | Request early payout | Yes | Yes | – | – |
@@ -16,7 +16,8 @@ Role list is final for now; more may be added later.
 | Enter / correct output for an employee | – | – | Yes (auto-approved, logged) | No |
 | Manage payroll, record payments | – | – | Yes | View only |
 | Manage early-payout requests | – | – | Yes | View only |
-| Create and manage accounts (employees, admins) | – | – | – | Yes |
+| Send a registration request (Sign up form) | Yes | Yes | – | – |
+| Review registration requests; create and manage accounts (employees, several admins) | – | – | – | Yes |
 | Edit garments, operations, price list | – | – | View | Yes |
 | Production analytics (output, employees, operations) | – | – | Yes (Admin analytics) | – |
 | Business oversight analytics, data monitoring, reports | – | – | – | Yes (Super Admin analytics) |
@@ -26,9 +27,16 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 ## 2. Functional Requirements
 
 ### Accounts and profiles (Super Admin)
-- FR-1 Super Admin creates, edits, deactivates employee and admin accounts, and resets PINs.
-- FR-2 Employee profile: name, username, worker type (Inside/Outside), job role (e.g. Sewer, Trimmer, Folder), preferred payment method (Cash/GCash), GCash number (optional), language.
-- FR-3 Login with username + 6-digit PIN. Several accounts can be used on one device with fast switching, each protected by its own PIN. Admin and Super Admin sign in with a stronger password instead of a 6-digit PIN. After 5 wrong attempts an account is locked for 15 minutes (Super Admin can unlock employee accounts sooner). **[Confirmed 2026-12-15]**
+- FR-1 Super Admin creates, edits and deactivates employee and admin accounts. Several Admin accounts are allowed; there is exactly ONE Super Admin. Dina (Admin) gets her account the same way as employees. **[Confirmed 2026-12-16]**
+- FR-1a Sign up (registration request): the app opens on two choices, **Login** and **Sign up**. Sign up is a form the new employee fills in and **Submits** to the Super Admin: full name, Gmail address, mobile number, address, worker type (inside/outside), job role, plus fields GPT's draft may add (Ken confirms). The Super Admin reviews the request and registers the account with that Gmail address. **[Confirmed 2026-12-16]**
+- FR-1b When the account is registered, Supabase sends the employee a free **invite email** saying they can log in. **[Confirmed 2026-12-16]**
+- FR-1c If the Super Admin declines (restricts) a request, the person sees the **reason** in the app. They can apply again after the Super Admin deletes that declined request – useful when a former worker comes back. **[Confirmed 2026-12-16]**
+- FR-1d The portal has both **Delete account** and **Deactivate / Reactivate account**. Delete works only for an account with no output, payroll or payment history (the database blocks deleting history so payroll records are never lost); an account with history is deactivated, and reactivated when the person comes back (history kept). **[Confirmed 2026-12-16]**
+- FR-2 Profile: name, username, registered Gmail, mobile number, address, worker type (Inside/Outside), job role (e.g. Sewer, Trimmer, Folder), preferred payment method (Cash/GCash), GCash number (optional), language. Username is the person's name as Ken writes it, spaces allowed (e.g. "Ken Pitarde"); Super Admin keeps usernames unique. **[Confirmed 2026-12-16]**
+- FR-2a Employees can edit their own details later: mobile number, address, payment method and GCash number (and language). Name/username, role, worker type and job role stay with the Super Admin. **[Confirmed 2026-12-16]**
+- FR-3 App login (Employees and Admin) = **Google sign-in only**, with the Gmail account registered by the Super Admin; any other Google account is refused. There is **no PIN** (removed 2026-12-16). After login the app opens the screens of the user's role (employee or admin). The user **stays signed in** when the app is closed and reopened, until they tap **Log out**. Several accounts can be used on one device by logging out and logging in with another registered Google account, and one account can be used on several devices. The login screen shows a **recent accounts** list (accounts used before on that phone); choosing one still requires the Google sign-in again. Phones are protected by each phone's own screen lock (Ken's decision). **[Confirmed 2026-12-16; replaces the earlier PIN designs]**
+- FR-3b Automatic logout: if an account is not used for **15 days**, it is logged out automatically and must log in with Google again. The Super Admin sees these accounts flagged in the portal. **[Confirmed 2026-12-16]**
+- FR-3a Super Admin login (web portal) = Ken's main Gmail address + password. Password rule: at least **12 characters**, at least **1 capital letter** and at least **1 special character**. Ken changes/resets it himself through a reset link sent to that Gmail. The address and any password are never written in the docs or repos (they are public). **[Confirmed 2026-12-16]**
 - FR-4 After logout, nothing of that account is accessible on the device (see 05-Security).
 
 ### Garments, operations, price list (Super Admin edits; Admin views)
@@ -76,7 +84,7 @@ Admin and Super Admin analytics are **separate dashboards**. **[TBC exact conten
 - FR-31 UI in **English and Filipino**, switchable per user.
 
 ## 3. Nonfunctional Requirements
-- **Security:** role-based access enforced in the database; separate account access per PIN; audit logging (see 05).
+- **Security:** role-based access enforced in the database; access only with the registered Google account (Super Admin: Gmail + strong password); audit logging (see 05).
 - **Usability:** simple, big-button flows for non-technical users; entering one output in a few taps.
 - **Performance:** ~31 users now; design for several times that.
 - **Availability:** mobile app usable offline; web portal needs internet.

@@ -46,7 +46,7 @@ Fewer errors and disputes, transparent earnings, faster payroll, and a real data
 | Per-dozen roles | Trimmer, Folder: paid whole dozens; Admin makes dozens from separated loose pieces. |
 | Output tie | Employee + date + operation only (no order/boss reference yet). |
 | Defects | Employees separate defects and never enter them. |
-| Login | 6-digit PIN, secure per-account separation on shared devices. |
+| Login | Updated 2026-12-16: Employees and Admin log in with their Google account registered by the Super Admin (no PIN), stay signed in until Log out; new workers send a Sign-up request. Super Admin: Gmail + strong password. |
 | Payroll week | Monday to Sunday; payday Sunday; early payout pays all approved unpaid output. |
 | Exports / devices | PDF and Excel; Android employees, cross-platform Flutter. |
 | Payroll cycle | Weekly by default; employee may request early payout; Admin manages request dates. |
@@ -57,7 +57,7 @@ Fewer errors and disputes, transparent earnings, faster payroll, and a real data
 | Payment | Cash or GCash by employee preference; system records payments only. |
 | Language | English and Filipino. |
 | Connectivity | Stable internet, but app should work offline and sync later. |
-| Shared devices | Multiple accounts per device; employee can switch accounts. |
+| Shared devices | Several accounts per device (log out, then log in with another Google account; recent accounts list); each phone's own screen lock protects it. |
 | Backend | Supabase on Ken's account. |
 | Docs | Numbered `.md` files in root. |
 
