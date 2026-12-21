@@ -1,42 +1,38 @@
 # 05 – Security and Data Management
-Status: DRAFT v0.1 (2026-12-15).
+Status: UPDATED 2026-12-21 to match the app and database as built.
 
-## 1. Login and Account Recovery (updated 2026-12-16 by Ken's decision: no PIN)
-- **Registration:** a new employee sends a Sign-up request from the app (form + Submit). The Super Admin reviews it and registers the account with the employee's Gmail address. Nobody can create their own account.
-- **Employees and Admin (app):** Google sign-in only (Supabase Auth Google provider – free; needs a free Google Cloud OAuth client). Only Gmail addresses registered by the Super Admin are accepted; any other Google account is refused. No PIN.
-- **Staying signed in:** the session is kept on the device, so reopening the app needs no login; works offline too. **Log out** ends the session and removes that account's local data (after unsynced entries are sent). Another registered account can then log in on the same device.
-- **Deactivated accounts** are signed out and refused at the next contact with the server.
-- **Super Admin (portal):** Ken's main Gmail + password (min. 12 characters, 1 capital letter, 1 special character). Reset by a link sent to that Gmail. The initial password is set by Ken directly in Supabase and changed by him; it is never written in the docs, code or chat logs. Exactly one Super Admin.
-- **Shared phones (decided by Ken 2026-12-16):** no app PIN; each phone's own screen lock protects it. Accepted risk: whoever holds an unlocked, signed-in phone can use that account.
-- **Recent accounts:** the login screen lists accounts used before on the phone; choosing one always needs Google sign-in again (no switching without Google).
-- **Automatic logout after 15 days without use:** done by our own app and database logic (Supabase's built-in inactivity timeout is a paid feature). The app records the last use (`last_seen_at`); after 15 days it signs out, and the portal flags these accounts for the Super Admin.
-- **Invite email:** sent by Supabase when the Super Admin registers an account. Note: Supabase's built-in email sender only delivers to the project team's own addresses and a few emails per hour, so employee invites use a free custom email sender: **Ken's Gmail via SMTP with a Gmail app password** (confirmed 2026-12-16; about 500 emails a day). The app password is entered only in the Supabase dashboard, never in the docs or code.
-- Ken's Supabase and Google accounts are the root of trust: strong passwords and 2-step verification.
+## Security and Data Management
+### Login and Account Recovery
+- **Employees and Admin:** registered Gmail with a password, or Google sign-in with the registered Gmail. A Gmail that was not registered is refused. Supabase's own "allow new users to sign up" setting is off, so nobody can create an account by trying to sign in.
+- **Super Admin:** Gmail and password in the portal. There is exactly one Super Admin.
+- **Password rule for everyone:** at least 12 characters, one capital letter, one special character. A temporary password (14 characters) is created for new and reset accounts, shown once to Ken, emailed to the person, and must be changed at first login. Changing a password later asks for the old one.
+- **Forgot password:** the app emails a code; the portal emails a link. Emails come from Ken's Gmail and may arrive in Spam.
+- **Wrong tries:** Supabase limits repeated login attempts. A separate 5-try lockout was not built.
+- **Shared phones:** no app lock; each phone's own screen lock protects it. Logging out and logging in with another account is possible; the login screen can show recent accounts but always asks for a password or Google again.
+- **Automatic log-out:** after 15 days unused. The Super Admin sees such accounts flagged. Logging out manually needs internet.
 
-## 2. Role-Based Access (enforced by Supabase Row Level Security)
-- Employee: read/write only own entries (write while Pending); read own payroll/payments and operations/rates.
-- Admin: read all employees' entries and payroll; approve/reject/enter output; manage payroll and payments; cannot edit rates or accounts.
-- Super Admin: manage accounts, catalog and rates; read-only on production data; cannot approve, enter output, or pay.
-- All rules live in the database, not only the UI, so a modified app cannot bypass them.
+### Role-Based Access
+- Access rules are in the database (row-level security), not only in the screens.
+- Only registered, **active** accounts can read data; a deactivated account sees nothing.
+- The apps have no direct write access to tables. Every change goes through server functions that check who is calling and whether the action is allowed (for example only the reviewer can change or pay a request, a paid line without a price is refused, a day can be timed out once).
+- Employees read only their own days, lines, requests and notices.
+- Admins read all employees' output and requests; they cannot manage accounts or prices.
+- The Super Admin manages accounts; the database also blocks deleting an account that has history (deactivate instead).
+- Server-only secrets (the service key and the Gmail app password) are stored in Supabase and never in the apps or repositories. The three repositories are public, so no passwords, keys or email addresses are kept in them.
 
-## 3. Shared-Device Separation
-- Each account logs in only with its own registered Google account; knowing another's name or email is not enough.
-- Local offline data is stored per account; logging out removes that account's session and local data after unsynced entries are synced (warn if not possible).
-- Switching accounts = Log out, then log in with the other registered Google account. Each phone's own screen lock protects a signed-in account (Ken's decision).
+### Data Privacy and Retention
+- Stored: name, Gmail, mobile, address, payment method and optional GCash number, output, payment requests and notices.
+- Admins can see an employee's profile including address; employees see only their own.
+- Data travels over HTTPS and is not shared with third parties.
+- **Retention (Ken's decision):** nothing is deleted or reset; all history is kept through the year and beyond so the business can learn from it. A full Excel and PDF archive every 3 weeks is planned (not built yet). The test data will be wiped once before launch.
 
-## 4. Audit History and Corrections
-- `audit_logs` record who changed what and when (old and new values) for: approvals, rejections, Admin-entered/edited output, rate changes, account changes, payouts, payments, adjustments.
-- Admin's changes appear in the Admin's audit log; Super Admin can view all.
-- Paid entries are locked; corrections use adjustment records. Audit rows cannot be edited or deleted by app users.
-- Soft-delete / deactivate instead of hard delete for accounts and catalog items.
+### Audit History and Record Corrections
+- Every change Dina makes to a line (edit, delete, added in review) is stored with old and new values, who and when, and the employee is told.
+- A paid request that is corrected keeps the previous amount, who adjusted it and when; the original paid date stays.
+- Important tables also write to an automatic audit log. Price history and the audit log cannot be edited.
+- Accounts and catalog items are deactivated, not deleted, once they have history.
 
-## 5. Data Privacy and Retention
-- Data stored: names, usernames, payment preference, GCash number (optional), output and payment records.
-- Collect only what's needed; access limited by role; no data shared with third parties.
-- Retention (confirmed 2026-12-15): all data stays in the database through the year and beyond; nothing is auto-deleted and screens do not reset. Every 3 weeks the system saves a full Excel + PDF report as an archive.
-- Transport over HTTPS; secrets (service keys) never shipped in the app; only the public anon key is used with RLS.
-
-## 6. Backup and Recovery
-- Supabase automatic backups depend on plan; the free tier has none usable for restore The 3-weekly Excel/PDF reports are a readable archive, not a database restore. **[TBC: consider Pro plan or scheduled database exports for true restore]**.
-- Proposed: weekly export of key tables to a file Ken keeps safely (offsite), plus a restore test before go-live.
-- Recovery steps documented in 06 and tested once before production.
+### Backup and Recovery Plan
+- Supabase's free tier has no usable automatic backup or restore, and free projects pause when unused.
+- Database structure is safe: every change is a migration file in the portal repository, so the structure can be rebuilt.
+- **Still to decide before go-live:** a regular export of the data that Ken keeps safely, and a tested restore. The planned 3-weekly Excel and PDF reports will be a readable archive, not a restore.

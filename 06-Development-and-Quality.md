@@ -1,52 +1,65 @@
 # 06 – Development and Quality
-Status: DRAFT v0.1 (2026-12-15).
+Status: UPDATED 2026-12-21 to match how the project was actually built.
 
-## 1. Development Approach and Milestones
-- Agile, one module per sprint (see 04-Module-Specifications). Each sprint is a vertical slice: backend (Supabase tables, security rules, server functions) and frontend (app and/or portal screens) of one module, built together and tested together.
+## Development and Quality
+### Development Approach and Milestones
+Agile development, one module per sprint. Each sprint builds one module's backend and frontend together and is accepted by Ken before the documentation is updated.
 
-### Team roles (decided by Ken, 2026-12-16)
+#### Team roles (decided by Ken, 2026-12-16)
 | Who | Role | Responsible for |
 |---|---|---|
-| Ken | Owner of logic, QA and structure | Business logic and rules, system structure, acceptance testing (runs and tests in VS Code), final approval of each sprint. |
+| Ken | Owner of logic, QA and structure | Business logic and rules, system structure, acceptance testing in VS Code, final approval of each sprint. |
 | GPT (ChatGPT) | UI drafter | Front-end design drafts (screen layouts) for each sprint, made at Ken's request. |
-| Claude (Claude Code) | Main developer | Builds the backend and the frontend from GPT's UI drafts and Ken's logic; writes tests; updates the docs. |
+| Claude (Claude Code) | Main developer | Builds the backend and the frontend from GPT's UI drafts and Ken's logic, writes tests, updates the documentation. |
 
-### Sprint flow
+#### Sprint flow
 1. **Plan:** Ken confirms the sprint's module, logic and rules.
 2. **UI draft:** Ken creates the screen drafts with GPT.
-3. **Hand-off:** GPT's UI drafts and notes are saved in `ChatGPT notes/` in the Documentation folder (the handoff note is `ChatGPT notes/Claude Handoff.md`).
-4. **Read:** Claude reads GPT's notes first, then the sprint's UI drafts.
-5. **Build:** Claude builds the backend first (tables, security rules, server functions), then the frontend from the drafts, adapting them where the logic or the design system requires it and saying so.
-6. **Test cases:** Claude writes simple test cases for the sprint in **Tab 3 of the Google Doc** (one section per sprint: steps, expected result, a column for Ken's pass/fail).
-7. **QA:** Ken runs the test cases in VS Code (own phone for the app, Edge for the portal); Claude fixes what Ken reports.
-8. **Accept and record:** Ken accepts the sprint; Claude updates the docs, `SECOND_BRAIN.md` and the Google Doc, then commits and pushes when Ken asks.
-- Milestones: M0 setup · M1 login · M2 price list · M3 inside entry/review · M4 outside work · M5 payroll · M6 analytics · M7 hardening and go-live.
-- Pilot first with a few employees, then all ~31.
+3. **Hand-off:** GPT saves the drafts and notes in the `ChatGPT notes` folder of the Documentation repository; Claude reads the notes first, then the drafts.
+4. **Build:** Claude builds the backend first (tables, security rules, server functions), then the frontend from the drafts, and reports any change made to a draft and why.
+5. **Test cases and QA:** Claude writes simple test cases for the sprint in Tab 3 of the Google Doc; Ken runs them in VS Code (own phone for the app, Edge for the portal); Claude fixes what Ken reports.
+6. **Accept and record:** Ken accepts the sprint; Claude updates the documentation; code is committed and pushed when Ken asks.
 
-## 2. Testing Plan
-- Unit tests: rate lookup by date, payroll totals, dozen handling, paid-once rule, week boundaries (Mon–Sun).
-- Offline tests: create entries offline, reconnect, no duplicates; retry after failure.
-- Security tests: RLS per role (employee cannot read others, Super Admin cannot approve), shared-device logout.
-- UI tests on real Android devices; web portal in Chrome/Edge.
-- Parallel run: compare app payroll with the paper logbook for 2–4 weeks before switching fully.
+#### Project history
+| Sprint | Content | Status |
+|---|---|---|
+| 0 | Supabase project, Flutter app and portal projects, database tables, security rules and business rules | Done, test cases passed |
+| 1 | Module 1 – Accounts and Login (app and portal) | Done, test cases passed |
+| 2 | Module 2 – Output Recording, Payment Requests and Review (employee and Dina, connected to the database, offline and live) | Done, test cases passed; a few retests pending |
+| 3+ | Modules 3 to 8 (see Module Specifications) | To implement |
 
-## 3. Acceptance Criteria (examples)
-- An employee's approved entries total equals the logbook total for the same week.
-- Changing a price does not change already-approved entries.
-- No entry appears in two payrolls.
-- Early payout pays all approved unpaid output exactly once.
-- An app used offline syncs without duplicates.
-- Each module accepted by Ken (and Dina for Admin features).
+#### Screen layout check (Ken's rule, 2026-12-16)
+Every new or changed screen must pass a layout check before it counts as done.
+- **App:** real landscape layout; essentials fit a small phone without scrolling (360×640 dp and 640×360 dp); cards and dialogs about 420 dp wide at most; one main button pinned at the bottom; same look for the same action; destructive actions red and confirmed; Cancel left and confirm right in dialogs; 48 dp touch targets; dropdown lists as wide as their box; status always visible; always light mode; screen-reader labels; English and Filipino.
+- **Portal:** works from 360 to 1440 px wide; one card per line under 600 px, two up to 999 px, tables from 1000 px; overview first; one main button; confirmed destructive actions; empty, loading and error states; keyboard use; always light mode; English and Filipino.
+- Every change report says which points were checked and whether it was seen on a phone or in a browser.
 
-## 4. Deployment and Environments
-- One Supabase project is used for development and testing; its data is wiped before launch so the system starts clean (confirmed 2026-12-15). Android app installed via APK (Play Store optional later). Web portal hosted on Netlify (free plan, confirmed 2026-12-15).
-- Database changes kept as migration SQL files in `D-Garments-System-SuperAdmin/supabase/migrations/`; run the automatic rules test (`supabase/tests`, `npm test`) before applying a new migration.
-- Git repo for source and docs; commit per sprint.
+### Testing Plan and Acceptance Criteria
+- **Automatic tests (run before each change is accepted):** the app (about 77 tests, including 360×640 and 640×360 screens in English and Filipino and offline behavior), the portal (about 20 tests plus code checks), and the database rules (117 checks: roles, security, pay rules, price rules).
+- **Test cases for Ken (Tab 3 of this document):** Sprint 0 (S0), Sprint 1 (S1) and Module 2 (M2) tables with steps, expected results and a result column. All were run by Ken; failures were fixed and retested.
+- **Device tests:** Ken's own Android phone for the app and Edge for the portal.
+- **Still to do before go-live:** a parallel run with the paper logbook for a few weeks, a backup and restore test, and security checks with real accounts.
+- **Acceptance examples:**
+  - An employee's earnings equal pieces times the price of the operation.
+  - A price change does not change earlier lines.
+  - A request can be paid once; a request with an unpriced line cannot be paid.
+  - Offline entries sync without duplicates.
+  - Only the reviewer can change or pay a request.
+  - Each module is accepted by Ken, and by Dina for admin features.
 
-## 5. User Training and Support
-- Short Filipino/English guide with screenshots, a hands-on session for employees, one for Dina, and one for Ken.
-- Paper logbook stays as fallback during the pilot.
+### Deployment and Environment Setup
+- One Supabase project is used for development and testing; its data is wiped before launch so the system starts clean.
+- Database changes are migration files in `D-Garments-System-SuperAdmin/supabase/migrations/`, with an automatic rules test run before each change is applied.
+- The Android app is installed from an APK (Play Store optional later). The portal is hosted on Netlify's free plan (not deployed yet).
+- Three repositories on GitHub: Documentation, Application and Super_Admin; code is committed and pushed when Ken asks.
+- Account emails need Ken's Gmail app password set in Supabase and the Edge Function deployed.
 
-## 6. Maintenance and Future Enhancements
-- Ken maintains the system; document setup and recovery steps.
-- Planned future: deductions and bonuses (cash advance, government contributions), more roles, more garments and prices, Boss unified system, push notifications, iOS build, payment integration.
+### User Training and Support
+- A short guide in English and Filipino with screenshots.
+- Hands-on sessions for employees, Dina and Ken; new workers are told to check Spam for the account email.
+- The paper logbook remains as a fallback during the pilot period.
+
+### Maintenance and Future Enhancements
+- Ken maintains the system; setup and recovery steps are written in the repositories' README files and the Sprint 1 setup guide.
+- Planned modules are listed in Module Specifications (catalog and prices, oversight, analytics, reports and archive, outside workers, go-live).
+- Future ideas: deductions and bonuses, more roles, push notifications, iOS, GCash or bank integration, a link with other business systems.

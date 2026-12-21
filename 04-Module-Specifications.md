@@ -1,58 +1,75 @@
 # 04 – Module Specifications
-Status: DRAFT v0.1 (2026-12-15). Modules are the Agile units; each is built, tested by Ken in VS Code, then accepted.
+Status: UPDATED 2026-12-21. Modules 1 and 2 are built and tested; modules 3 to 8 are still to be implemented (the order is proposed, Ken decides).
 
-## M1 – Accounts, Login and Profiles
-- **Users:** Super Admin (manage), all (login).
-- **Inputs:** Sign-up request (full name, Gmail, mobile number, address, worker type, job role); account details set by the Super Admin (username = name with spaces, role, payment preference); employee-editable profile fields (mobile, address, payment method, GCash number, language).
-- **Process (updated 2026-12-16):** Sign-up request → Super Admin approves and registers the account (invite email via Gmail SMTP) or declines with a reason; app login = Google sign-in with the registered Gmail only (no PIN), stay signed in, Log out, recent accounts list (Google again), automatic logout after 15 days unused; Super Admin portal login = Gmail + strong password with email reset; deactivate / reactivate / delete (delete only without history); one Super Admin, several Admins.
-- **Outputs:** active accounts, sign-up requests and their status, one session per device and account, inactive-account flags for the Super Admin.
-- **Database (new migration in Sprint 1):** usernames with spaces; `profiles` + email, mobile number, address, `last_seen_at`; `registration_requests` table; only-one-Super-Admin rule; link the account to the registered Gmail at first Google sign-in.
+## Module Specifications
+The system is built module by module. Each module is planned with Ken, designed by GPT, built by Claude, tested by Ken and then accepted.
 
-## M2 – Garments, Operations and Price List
-- **Users:** Super Admin (edit), Admin (view).
-- **Inputs:** garment, operations in order, unit (piece/dozen), rate, effective date.
-- **Process:** versioned rates; seed first garment Uniform – Polo Straight with its 14 operations (prices to come).
-- **Outputs:** catalog used by entry screens, rate history.
+### Module Overview
+| # | Module | Platform | Status |
+|---|---|---|---|
+| 1 | Accounts and Login | App + portal | Built, tested |
+| 2 | Output Recording, Payment Requests and Review | App (employee and Dina) | Built, tested (a few retests pending) |
+| 3 | Catalog and Price Management | Portal | To implement |
+| 4 | Super Admin Oversight | Portal | To implement |
+| 5 | Analytics | App (Dina) + portal | To implement |
+| 6 | Reports and 3-weekly Archive | App + portal | To implement |
+| 7 | Outside Workers and Special Cases | App | To implement (Ken to review) |
+| 8 | Go-live and Hardening | All | To implement |
 
-## M3 – Output Entry and Review (Inside)
-- **Users:** Inside employee (entry), Admin (review).
-- **Inputs:** garment, operation, date, quantity.
-- **Process:** Pending → Approved/Rejected; rate and amount fixed on approval; employee edits only while Pending; Admin entry/correction auto-approved with audit log.
-- **Outputs:** approved entries ready for payroll; employee earnings view.
-
-## M4 – Outside Work and Delivery Verification
-- **Users:** Outside employee, Admin.
-- **Inputs:** input received, output done, verified quantity, dozens.
-- **Process:** outside interface; Admin verifies on delivery; dozen handling for Trimmer/Folder; difference display.
-- **Outputs:** verified entries ready for payroll.
-
-## M5 – Payroll, Early Payout and Payments
-- **Users:** Admin (manage), Employee (request, view), Super Admin (view).
-- **Inputs:** approved unpaid entries, payout requests, payment details.
-- **Process:** weekly payroll Mon–Sun with Sunday payday; early payout pays all approved unpaid output; entries locked to payroll once; record payment (cash/GCash); adjustments for corrections.
-- **Outputs:** payslips, payment history, payroll totals.
-
-## M6 – Analytics and Reports
-- **Users:** Admin (production analytics), Super Admin (oversight analytics).
-- **Process:** aggregations by employee, operation, garment, period; export PDF/Excel.
-- **Outputs:** dashboards and files. **[TBC: exact charts and report list with Ken and Dina]**
-
-## M7 – Administration and Audit
-- **Users:** Super Admin, Admin.
-- **Process:** audit trail view, data monitoring (sync failures, inactive accounts), system settings (payday, language defaults).
-- **Outputs:** audit lists, monitoring screens.
-
-## Cross-cutting
-- **Offline sync** (Drift + outbox) and **localization** (English/Filipino) are built into every module from M1.
-
-## Suggested Build Order (Agile sprints)
-| Sprint | Content |
+### Module 1 – Accounts and Login (built)
+| Item | Description |
 |---|---|
-| 0 | Supabase project, Flutter project, CI-free dev setup, theme, i18n, auth skeleton |
-| 1 | M1 Accounts and login (sign-up requests, Google sign-in, profiles) |
-| 2 | M2 Price list and catalog |
-| 3 | M3 Inside entry and review (with offline sync) |
-| 4 | M4 Outside work and delivery |
-| 5 | M5 Payroll and payments |
-| 6 | M6 Analytics and exports |
-| 7 | M7 Admin/audit, hardening, user acceptance |
+| Users | Workers and Dina (sign-up, login, profile); Super Admin (approvals, accounts). |
+| Inputs | Sign-up form; Gmail and password; Google sign-in; the Super Admin's review decisions and account details. |
+| Processes | Request → review → approve (account created, temporary password shown once and emailed) or decline with reason. Forced password change. Login by password or Google. Forgot password by emailed code (app) or emailed link (portal). 15-day automatic log-out. Deactivate, reactivate, delete (only without history). Employees edit their own contact, payment and language details. |
+| Outputs | Active accounts and a signed-in session; sign-up request status; accounts list with flags. |
+
+### Module 2 – Output Recording, Payment Requests and Review (built)
+| Item | Description |
+|---|---|
+| Users | Employees (record, request), Admin (review, pay). |
+| Inputs | Time in and out; style, operation, pieces; zero-output reason; payment request; Dina's changes; payment method and note. |
+| Processes | Daily recording with offline queue; one line per style and operation; time out locks the day; request payment sends all recorded days; one open request at a time; Dina claims, reviews, changes, deletes or adds lines; notices to the employee; mark paid in full; correction after paid adjusts the payment; live updates. |
+| Outputs | Work days and lines with status; payment requests and payments; history; notices; Dina's Home and Requests lists. |
+Built on a first catalog only: Polo Straight, 14 operations with per-piece prices, and three job roles (Sewer 10 operations, Trimmer/Folder 4, All Around 14).
+
+### Module 3 – Catalog and Price Management (to implement)
+- **Users:** Super Admin edits; Admin views.
+- **Inputs:** styles; operations in order; price per operation with an effective date; job role to operation assignments.
+- **Processes:** add and edit styles and operations; set and change prices (history kept; old lines keep their price); switch items off instead of deleting; **All Around must automatically receive every new operation**; unpriced operations show "Rate pending" in the apps and block payment until priced.
+- **Outputs:** the catalog the apps read; a price history list.
+- **Why next:** only Polo Straight exists today; no other style can be recorded until this module exists.
+
+### Module 4 – Super Admin Oversight (to implement)
+- **Users:** Super Admin.
+- **Processes:** read-only views of work days, payment requests and payments; audit trail of Dina's changes and adjustments; data monitoring (accounts unused for 15 days already exist; add offline or failed-sync signs); live updates of profile changes in the portal.
+- **Outputs:** lists and filters in the portal.
+
+### Module 5 – Analytics (to implement)
+- **Users:** Dina (production analytics) and Ken (oversight analytics), as separate dashboards.
+- **Processes:** descriptive, diagnostic, predictive and prescriptive analysis of output, pay and employees; the exact charts are decided with Ken and Dina during development; Dina's Home figures are a first pick and to be confirmed.
+- **Outputs:** dashboards.
+
+### Module 6 – Reports and 3-weekly Archive (to implement)
+- **Users:** Dina and Ken.
+- **Processes:** reports exported as PDF and Excel; every 3 weeks the system saves a full report automatically as an archive (stored in Supabase Storage, assumed) while all data stays in the database.
+- **Outputs:** report files and the archive list.
+
+### Module 7 – Outside Workers and Special Cases (to implement)
+- Ken reviews the outside-worker screens and the Trimmer/Folder screen; today they use the same screens as inside workers.
+- Decide how a worker without a smartphone is handled.
+- Decide whether Dina's "Add missing line" should merge into an existing line like the employee side does.
+
+### Module 8 – Go-live and Hardening (to implement)
+- Remove testing tools (Dina's "Allow time in again", sample-data helpers).
+- Wipe test data and start clean; load real accounts and prices.
+- Backup and restore plan; take an export before wiping.
+- Close security advisor notes (for example limit the account-history check to the Super Admin).
+- Deploy the portal on Netlify; install the app by APK.
+- Parallel run with the paper logbook, user training, support.
+
+### Not Scheduled (future ideas)
+Deductions and bonuses, more roles, push notifications, an iOS build, GCash or bank payment integration, and a link with other business systems.
+
+### Cross-cutting (every module)
+Offline behavior where it applies, English and Filipino, always light mode, the screen layout check, automatic tests, and test cases in Tab 3 of the Google Doc.

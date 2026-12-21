@@ -1,116 +1,98 @@
 # 02 – Requirements
-Status: DRAFT v0.2 (2026-12-15). **[A]** = my assumption, please confirm. **[TBC]** = needs input.
+Status: UPDATED 2026-12-21 to match the app as built. "(not built yet)" marks planned items; everything else exists and was tested by Ken.
 
-## 1. User Roles and Permissions
-Role list is final for now; more may be added later.
+## Requirements
+### Functional Requirements
+#### Super Admin (web portal)
+- Sign in with Gmail and password. Forgot password sends an emailed link that opens "Set a new password".
+- Overview with simple counts.
+- Sign-up requests: search; Pending and Declined lists; a review window with an editable name; **Approve and register** (creates an employee account), **Decline** with a reason the applicant sees, **Delete** a declined request so the person can apply again.
+- Accounts: search; filters for role, worker type, status and "unused for 15 days"; create an account (employee or admin); edit; deactivate and reactivate; delete only when the account has no history; **Generate new password**.
+- A new or reset password is shown once on screen and emailed to the person. The person must change it at first login.
+- Exactly one Super Admin exists.
+- Not built yet: manage styles, operations and prices; analytics; reports; payment and audit views; live profile updates in the portal.
 
-| Capability | Employee (Inside) | Employee (Outside) | Admin (Dina) | Super Admin (Ken) |
-|---|---|---|---|---|
-| Platform | Android app | Android app (different interface) | App | Web portal |
-| Log in with registered Google account (stay signed in; Log out to switch accounts) | Yes | Yes | Yes | Web portal: Gmail + strong password |
-| Record own output (choose operation, quantity) | Yes | Yes (input received + output done) | – | – |
-| View own output, earnings, payment history | Yes | Yes | – | – |
-| Request early payout | Yes | Yes | – | – |
-| Approve / reject output entries | – | – | Yes | **No** (monitor only) |
-| Count and verify delivered work (outside) | – | – | Yes | No |
-| Enter / correct output for an employee | – | – | Yes (auto-approved, logged) | No |
-| Manage payroll, record payments | – | – | Yes | View only |
-| Manage early-payout requests | – | – | Yes | View only |
-| Send a registration request (Sign up form) | Yes | Yes | – | – |
-| Review registration requests; create and manage accounts (employees, several admins) | – | – | – | Yes |
-| Edit garments, operations, price list | – | – | View | Yes |
-| Production analytics (output, employees, operations) | – | – | Yes (Admin analytics) | – |
-| Business oversight analytics, data monitoring, reports | – | – | – | Yes (Super Admin analytics) |
+#### Admin (Dina, app)
+- **Home:** requests waiting and their priced total; today's workers (Recording, Timed out, Not timed in); warnings (requests with an unpriced line, zero-output days).
+- **Requests:** Awaiting and Paid lists with search. Awaiting is oldest first; Paid is newest first, 10 at a time then "See all".
+- **Review a request:** opening a waiting request makes that admin its reviewer. The review shows the days, lines, prices, the total and the employee's payment method and GCash number.
+  - Change a line (style, operation or pieces), delete a line, or add a line the employee forgot.
+  - Every change is shown to the employee in the day details ("Changed 30 to 28", "Added in review", "Removed: ...") and sent as a notice.
+  - **Mark as paid:** Cash or GCash (pre-filled from the profile), GCash number, optional note of up to 120 characters. The paid date is saved automatically. The full amount is paid.
+  - Mark as paid stays off, with a short reason, while any line has no price or while another admin is the reviewer.
+- **Edit after paid:** an admin may still correct a paid request. The payment shows "Adjusted by [admin]" with the previous amount; a changed line with no price is refused.
+- **Employees:** search, filters (All, Inside, Outside) and job role; each employee's read-only profile (including address), waiting request, days not yet requested and paid history.
+- **Testing tool:** "Allow time in again" on an employee (for testing only; to be removed before go-live).
+- Live updates, and view-only when offline.
 
-Admin and Super Admin analytics are **separate dashboards**. **[TBC exact contents of each; see 04-Modules]**
+#### Employee (app)
+- **Sign up:** a form (full name, Gmail, mobile number, address, where you work, job role); then the status of the request (waiting, declined with a reason, approved).
+- **Login:** Gmail with password, or Google sign-in with the registered Gmail; "Use a saved login" fills the Gmail; Forgot password sends an emailed code. The app stays signed in until Log out, which needs internet. Automatic log-out after 15 days unused.
+- **First login:** the temporary password must be changed (12+ characters, a capital, a special character). Change password later asks for the old password.
+- **Profile:** edit mobile, address, payment method (Cash or GCash), GCash number and language; pull down to refresh.
+- **Record Input:** Time in; Add output (round plus button); the day's lines with Edit and Delete; Time out (shows a summary with total pieces, or asks for a reason when there are no pieces) and Submit.
+- **Your Output:** the days not yet paid (All, Recording, Recorded, Awaiting Dina), each day's status and amount, a details window with Operation, Pieces, Rate and Amount, and "Rate pending" where there is no price. A bell opens the notices; a round button **Request payment** (asks first, cannot be cancelled).
+- **History:** paid requests only (10 newest, then "See all"), with date, amount, method, note and the days included.
+- Works offline; updates live.
 
-## 2. Functional Requirements
+#### Language and look (all screens)
+- English and Filipino. Always light mode. Large touch targets, one main button pinned at the bottom, status always visible, dialogs with Cancel on the left and the confirming action on the right, text boxes with length limits.
 
-### Accounts and profiles (Super Admin)
-- FR-1 Super Admin creates, edits and deactivates employee and admin accounts. Several Admin accounts are allowed; there is exactly ONE Super Admin. Dina (Admin) gets her account the same way as employees. **[Confirmed 2026-12-16]**
-- FR-1a Sign up (registration request): the app opens on two choices, **Login** and **Sign up**. Sign up is a form the new employee fills in and **Submits** to the Super Admin: full name, Gmail address, mobile number, address, worker type (inside/outside), job role, plus fields GPT's draft may add (Ken confirms). The Super Admin reviews the request and registers the account with that Gmail address. **[Confirmed 2026-12-16]**
-- FR-1b When the account is registered, Supabase sends the employee a free **invite email** saying they can log in. **[Confirmed 2026-12-16]**
-- FR-1c If the Super Admin declines (restricts) a request, the person sees the **reason** in the app. They can apply again after the Super Admin deletes that declined request – useful when a former worker comes back. **[Confirmed 2026-12-16]**
-- FR-1d The portal has both **Delete account** and **Deactivate / Reactivate account**. Delete works only for an account with no output, payroll or payment history (the database blocks deleting history so payroll records are never lost); an account with history is deactivated, and reactivated when the person comes back (history kept). **[Confirmed 2026-12-16]**
-- FR-2 Profile: name, username, registered Gmail, mobile number, address, worker type (Inside/Outside), job role (e.g. Sewer, Trimmer, Folder), preferred payment method (Cash/GCash), GCash number (optional), language. Username is the person's name as Ken writes it, spaces allowed (e.g. "Ken Pitarde"); Super Admin keeps usernames unique. **[Confirmed 2026-12-16]**
-- FR-2a Employees can edit their own details later: mobile number, address, payment method and GCash number (and language). Name/username, role, worker type and job role stay with the Super Admin. **[Confirmed 2026-12-16]**
-- FR-3 App login (Employees and Admin) = **Google sign-in only**, with the Gmail account registered by the Super Admin; any other Google account is refused. There is **no PIN** (removed 2026-12-16). After login the app opens the screens of the user's role (employee or admin). The user **stays signed in** when the app is closed and reopened, until they tap **Log out**. Several accounts can be used on one device by logging out and logging in with another registered Google account, and one account can be used on several devices. The login screen shows a **recent accounts** list (accounts used before on that phone); choosing one still requires the Google sign-in again. Phones are protected by each phone's own screen lock (Ken's decision). **[Confirmed 2026-12-16; replaces the earlier PIN designs]**
-- FR-3b Automatic logout: if an account is not used for **15 days**, it is logged out automatically and must log in with Google again. The Super Admin sees these accounts flagged in the portal. **[Confirmed 2026-12-16]**
-- FR-3a Super Admin login (web portal) = Ken's main Gmail address + password. Password rule: at least **12 characters**, at least **1 capital letter** and at least **1 special character**. Ken changes/resets it himself through a reset link sent to that Gmail. The address and any password are never written in the docs or repos (they are public). **[Confirmed 2026-12-16]**
-- FR-4 After logout, nothing of that account is accessible on the device (see 05-Security).
+### Nonfunctional Requirements
+| Area | Requirement |
+|---|---|
+| Security | Roles enforced in the database (row-level security). Apps cannot write to tables directly; every change goes through checked server functions. Only registered, active accounts can read data. Secret keys and the Gmail app password stay in Supabase, never in the repositories. |
+| Usability | Simple screens for non-technical workers; a day can be recorded in a few taps; English and Filipino; layout checked at 360×640 dp, sideways and on larger screens. |
+| Performance | About 31 workers now; room to grow. Screens load from one snapshot call and update live. |
+| Availability | Employees can record offline and sync later. Dina's app shows the last data offline but changes wait for internet. The portal needs internet. |
+| Devices | Android phones (app); desktop and phone browsers (portal, 360 to 1440 px wide). |
+| Maintainability | Free tools only; database changes kept as migration files; automatic tests (app, portal and database rules). |
 
-### Garments, operations, price list (Super Admin edits; Admin views)
-- FR-5 Manage garment styles (first: Uniform – Polo Straight) and their ordered operations (14 for Polo Straight).
-- FR-6 Each operation has one standard rate and a unit (per piece or per dozen). No skill or per-employee rates.
-- FR-7 Price changes take effect from a chosen date; old entries keep the rate valid on their work date.
-- FR-8 Operations are tied to the **job role** (e.g. Sewer, Trimmer, Folder). Admin decides which operations belong to each job role (inside vs outside); an employee sees and chooses only the operations of their job role. **[Confirmed 2026-12-15]**
+### User Roles and Permissions
+| Capability | Employee | Admin (Dina) | Super Admin (Ken) |
+|---|---|---|---|
+| Time in, record output, time out | Yes | – | – |
+| Edit own lines before time out | Yes | – | – |
+| Request payment | Yes | – | – |
+| See own output, notices, history | Yes | – | – |
+| Review requests, change lines, mark paid | – | Yes | No |
+| See employees and their output | – | Yes | Overview only (more later) |
+| Approve sign-up requests, create and manage accounts | – | – | Yes |
+| Generate new passwords | – | – | Yes |
+| Manage styles, operations and prices | – | View only | Yes (not built yet) |
+| Analytics and reports | – | Yes (not built yet) | Yes (not built yet) |
 
-### Output entry (Inside employees)
-- FR-9 Employee picks a garment and operation from the fixed list and enters date and quantity of **good** pieces. No defect entry; employees physically separate defective pieces and only record good work.
-- FR-10 Entry is Pending until Admin approves or rejects (reason required on reject).
-- FR-11 Employee sees entry status and amount earned (rate × approved quantity).
-- FR-12 Employee may edit or delete own entry only while Pending.
+### Business Rules
+1. Pay for a line = pieces × the price of that operation in that style. The price depends only on the style and operation and is the same for every employee. There are no skill levels and no boss prices.
+2. Everything is counted and paid per piece. There is no per-dozen pay.
+3. Each operation has a price with an effective date. Only the Super Admin can change prices. An earlier line keeps the price that applied on its work date.
+4. Defective pieces are separated by the employee and are never entered.
+5. The work date uses the business timezone Asia/Manila (assumed).
+6. One work day per employee per day. Time out locks it. A day with no pieces needs a reason (up to 200 characters).
+7. Pieces are whole numbers from 1 to 99,999. Adding the same style and operation again in a day adds to the existing line.
+8. An employee sees only the operations of his job role: Sewer (10 operations), Trimmer/Folder (Marking, Trim, Packing, QC) and All Around (all 14).
+9. There is no fixed payday and no weekly payroll. The employee requests payment when he wants it; the request holds all his recorded days. Only one request can be open at a time, it cannot be cancelled, and it needs internet. Days recorded afterwards go to the next request.
+10. Dina pays the full amount of the request. Partial payments do not exist.
+11. A request with a line that has no price cannot be paid until the Super Admin sets the price.
+12. Only the admin who is the reviewer can change or pay a request.
+13. Dina does not enter output for an employee outside a review, and she does not send a request back.
+14. A paid request can still be corrected; the payment is adjusted, the previous amount is kept, and the original paid date stays.
+15. Payment is Cash or GCash and is only recorded by the system.
+16. Names must be unique, ignoring capital letters.
+17. Offline time in and time out use the phone's time; the server accepts a phone time up to 5 minutes in the future and up to 14 days old; such days show "Saved offline" to Dina.
+18. No deductions or bonuses for now.
+19. Nothing is deleted or reset. All data is kept for the business to learn from; a full Excel and PDF archive every 3 weeks is planned (not built yet).
 
-### Outside workers and delivery
-- FR-13 Outside employee records **input** (pieces/work received) and **output** (pieces completed) per operation, using an interface designed for outside work.
-- FR-14 A delivery boy physically carries input and output between the workshop and outside workers. The delivery boy is not a system user. **[A]**
-- FR-15 On delivery, Admin checks the delivered work against the logged quantities. If they match, Admin approves the logged quantity. Only when a count is wrong (worker or Admin error) does Admin enter a corrected **verified quantity**, and that quantity is what is paid. The original and corrected quantities stay visible to Admin and the worker. **[Confirmed 2026-12-15: Admin's count prevails; the verified-quantity step is used only to fix errors]**
-- FR-16 Per-dozen roles (Trimmer, Folder): workers record per dozen. Loose pieces that do not make a full dozen are separated; Admin combines them into dozens. A worker is paid only for dozens Admin has counted. Leftover loose pieces are not credited to any worker; Dina, as admin and owner, handles them. **[Confirmed 2026-12-15: whole dozens only]**
+### Assumptions and Dependencies
+- Supabase free tier hosts the database, login, live updates and the account-email function. Free projects pause when unused for a while and have no automatic backup.
+- Account and password-code emails are sent through Ken's Gmail (free); they can land in Spam, so new workers are told to check Spam.
+- Google sign-in uses a Google client ID created by Ken.
+- The web portal is deployed on Netlify's free plan (not deployed yet).
+- Business timezone is Asia/Manila (assumed, not yet confirmed).
+- The price list is Ken's "Final Price list for operation in Dina's Garments"; only Polo Straight is loaded so far.
 
-### Admin entry and review
-- FR-17 Admin can enter or correct output on behalf of any employee (for example a worker without a phone, or an input error). These entries are auto-approved and recorded in the Admin's audit log (who, what, old/new value, when).
-- FR-18 Employees without smartphones keep using the paper logbook; Admin enters their output.
-- FR-19 Admin dashboard: pending entries, entries by employee/operation/date.
-
-### Payroll and payments (Admin)
-- FR-20 Payroll week runs **Monday to Sunday**; payday is **Sunday**.
-- FR-21 Weekly payroll per employee = Σ (approved quantity × rate applicable on the work date).
-- FR-22 Early payout: an employee requests it; Admin manages the request and the payout date. Early payout always pays **all** approved, not yet paid output of that employee; no custom amount.
-- FR-22a The employee can see their early-payout request and its status (pending, approved with payout date, declined, paid). **[Confirmed 2026-12-15]**
-- FR-23 Each approved entry can be paid exactly once. After an early payout the employee's earnings and output show 0; work done afterwards earns again and is paid on the next payout or on Sunday. **[Confirmed 2026-12-15]**
-- FR-24 Admin records every payment: amount, date, method (Cash or GCash), note/reference. The system records payments; it does not send money.
-- FR-25 Paid and locked entries cannot be changed. Mistakes are fixed with a correcting adjustment record applied in the next payout. **[Confirmed 2026-12-15]**
-- FR-26 Employees view payslips (weekly or early) and payment history.
-
-### Analytics and reports
-- FR-27 Admin analytics (production): output per employee, operation, day/week; pending counts; payroll totals.
-- FR-28 Super Admin analytics (oversight): overall output and payroll trends, active employees, data monitoring, audit trail views.
-- FR-29 Reports exportable as **PDF and Excel**.
-- FR-29a Analytics cover descriptive, diagnostic, predictive and prescriptive analysis. The specific dashboards and reports will be decided during development. **[Confirmed 2026-12-15]**
-- FR-29b Every 3 weeks the system automatically saves a full report (Excel and PDF) of that period as an archive. Data is **not** deleted and screens do **not** reset; all data is kept in the database through the year so the business can learn from it. **[Confirmed 2026-12-15; where the files are stored is an assumption: Supabase Storage, downloadable by Admin and Super Admin]**
-
-### Offline and language
-- FR-30 App works offline: log entries, view cached data; syncs automatically when internet returns, without duplicates.
-- FR-31 UI in **English and Filipino**, switchable per user.
-
-## 3. Nonfunctional Requirements
-- **Security:** role-based access enforced in the database; access only with the registered Google account (Super Admin: Gmail + strong password); audit logging (see 05).
-- **Usability:** simple, big-button flows for non-technical users; entering one output in a few taps.
-- **Performance:** ~31 users now; design for several times that.
-- **Availability:** mobile app usable offline; web portal needs internet.
-- **Devices:** Android phones for employees and Admin (Flutter keeps iOS possible later); modern desktop browsers for Super Admin.
-- **Maintainability:** Ken maintains the system; use standard, documented tools; a single Supabase project is used during development and testing; its data is wiped before launch to start clean (confirmed 2026-12-15).
-
-## 4. Business Rules
-- BR-1 Only **approved/verified good** pieces are paid.
-- BR-2 Defective pieces are separated by the employee and never entered or paid.
-- BR-3 One standard rate per operation; no skill-based or employee-based rates.
-- BR-4 Only Super Admin changes rates; changes never alter already-priced past entries.
-- BR-5 Payroll week Mon–Sun, payday Sunday; early payout only on employee request and always pays all approved unpaid output.
-- BR-6 Per-dozen operations are paid in whole dozens counted by Admin; leftover loose pieces are not credited to anyone (Dina handles them).
-- BR-12 Data is retained in the database for the whole year and beyond (no automatic deletion or reset); a full Excel/PDF report is saved every 3 weeks.
-- BR-13 After an early payout, the employee's earnings restart at 0 and new work is paid at the next payout.
-- BR-7 Each entry is paid once (no double payment).
-- BR-8 Admin-entered output is auto-approved and logged.
-- BR-9 Super Admin does not approve, enter, or pay; monitoring and configuration only.
-- BR-10 No deductions or bonuses now (future).
-- BR-11 Output is tied to employee, date and operation only (no order/PO/boss field now).
-
-## 5. Assumptions and Dependencies
-- Supabase project under Ken's account; Ken maintains it.
-- Price list for operations other than Polo Straight comes later; Polo Straight prices to be provided before testing payroll.
-- Employees use Android phones; some share devices.
-- The "Boss" (clients who give work to Dina) may be connected in a future unified system; design keeps room for a reference field.
-
-## 6. Open Items
-See `SECOND_BRAIN.md` – Open Questions.
+### Open Items
+- Workers without a smartphone are not designed yet.
+- The final screens for outside workers and Trimmer/Folder are for Ken to review later.
+- Which figures Dina's Home should show (a first pick is built).
+- Backup and restore before go-live.

@@ -21,7 +21,7 @@ This file is loaded automatically at the start of every session.
 ## Folder layout (user decision, 2026-12-16)
 - `C:\Users\pitar\Documents\D-Garments-System-Documentation` (this folder) = DOCUMENTATION ONLY. Never put app or portal code here. Repo: github.com/pitarde/D-Garments-System-Documentation (renamed from D-Garments-System on 2026-12-16).
 - `C:\Users\pitar\Documents\D-Garments-System-Application` = Android app (Flutter) for Employees + Admin. Repo: github.com/pitarde/D-Garments-System-Application.
-- `C:\Users\pitar\Documents\D-Garments-System-SuperAdmin` = Super Admin web portal (Flutter Web, Netlify). Repo: github.com/pitarde/D-Garments-System-Super_Admin (note: underscore in the repo name; local folder has none).
+- `C:\Users\pitar\Documents\D-Garments-System-SuperAdmin` = Super Admin web portal (React + Vite in its `portal/` folder, Netlify; switched from Flutter Web on 2026-12-17, Ken's decision). Repo: github.com/pitarde/D-Garments-System-Super_Admin (note: underscore in the repo name; local folder has none).
 - Each code folder has its own `CLAUDE.md` pointing back to this folder's `SECOND_BRAIN.md`.
 
 ## Team roles and sprint flow (user decision, 2026-12-16)
@@ -33,7 +33,7 @@ This file is loaded automatically at the start of every session.
 - Follow the UI draft's layout; if the logic, security rules or design system require a change, make it and tell Ken what changed and why. Ask Ken when the logic is unclear; never invent business rules.
 
 ## Project summary
-- Garments management system: Android app (Flutter) + Super Admin web portal (Flutter Web), in separate folders/repos.
+- Garments management system: Android app (Flutter) + Super Admin web portal (React), in separate folders/repos.
 - Backend/database: Supabase (one project, Ken's account).
 - Dev workflow: user prompts changes in Claude Code desktop; user runs and tests the app in VS Code.
 - Methodology: Agile, developed module by module. Planning comes before development.

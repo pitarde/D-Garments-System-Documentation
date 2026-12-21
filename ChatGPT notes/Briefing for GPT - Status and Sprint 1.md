@@ -13,12 +13,13 @@ Written by Claude, 2026-12-16. Give this file to GPT before drafting. Where this
 ## 2. The system in one paragraph
 Dina's Garments Piece-Rate Management System replaces a paper logbook. About 31 workers (11 inside the workshop, 20 outside) record the garment operations they finish; Dina (Admin) approves; pay is computed from approved output × the operation's rate; weekly payroll (Mon–Sun, payday Sunday) plus early payouts on request. Two separate apps:
 - **Android app** (Flutter) – Employees (inside and outside) and Admin (Dina, several admins possible).
-- **Web portal** (Flutter Web, desktop browser) – Super Admin (Ken, exactly one): accounts, prices, monitoring, analytics, audit. The Super Admin never approves, enters output or pays.
+- **Web portal** (React web site, desktop browser – switched from Flutter Web on 2026-12-17; drafts in HTML/CSS stay a good fit) – Super Admin (Ken, exactly one): accounts, prices, monitoring, analytics, audit. The Super Admin never approves, enters output or pays.
 
 ## 3. Where we are (2026-12-16)
 - Planning: done (docs `01`–`06`, Google Doc).
 - **Sprint 0 (setup): built**, Ken is testing it. Both projects run with a placeholder sign-in screen; the database (13 tables, security rules, catalog with Uniform – Polo Straight and its 14 operations) is written and being applied in Supabase.
-- **Sprint 1 (Accounts and Login): next.** Logic is fully decided (below). Waiting for GPT's UI drafts.
+- **Sprint 1 (Accounts and Login): built 2026-12-17** from GPT's Module 1 drafts and palette; Ken is testing it. Claude's changes to the drafts: bottom menu only after login, one request-status screen, Overview = simple counts.
+- **Next for GPT: Module 2 – Garments, operations and price list** (Super Admin edits prices with effective dates; Admin views; employees see only their job role's operations). Save drafts in `ChatGPT notes/Module 2 - Price List/`.
 
 ## 4. Sprint 1 rules (decided by Ken – draft the screens to match)
 **App – Employees and Admin (same login):**
@@ -27,8 +28,8 @@ Dina's Garments Piece-Rate Management System replaces a paper logbook. About 31 
 3. Request status the person can see: pending / declined **with the reason** from the Super Admin. A declined person can apply again after the Super Admin deletes the declined request.
 4. **Login = "Sign in with Google" only**, with the Gmail the Super Admin registered. Any other Google account is refused (needs an error message). **There is no PIN.**
 5. After login the app goes to the screens of the role: **Employee home** or **Admin home** (Sprint 1 only needs simple placeholder homes with the user's name and a **Log out** button).
-6. The user **stays signed in** when the app is closed. **Log out** ends it. The login screen shows **recent accounts** used on this phone; tapping one still asks for Google sign-in again.
-7. Accounts not used for **15 days** are logged out automatically (a short message explains why on the login screen).
+6. The user **stays signed in** when the app is closed. **Log out** ends it. The Welcome/login screen (laid out like Ken's KinetixFSL login: Email + Password + Forgot password, Log in, or continue with Google) shows **recent accounts** under "Use a saved login" used on this phone; tapping one still asks for Google sign-in again.
+7. Accounts not used for **15 days** are logged out automatically (a pop-up on the Welcome screen explains why).
 8. **My profile**: the employee can edit **mobile number, address, payment method (Cash / GCash), GCash number, language (English / Filipino)**. Name, role, worker type and job role are shown read-only.
 
 **Portal – Super Admin:**
