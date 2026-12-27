@@ -22,7 +22,7 @@ The system is intended to replace handwritten employee output records and memory
 - Current planned stack in project notes: Flutter and Supabase; backend details remain to be discussed.
 
 ## Documentation status
-- Google Doc: [Dina’s Garments Piece-Rate Management System](https://docs.google.com/document/d/1cFXqO3YkXVrnt89zsinFhVavJ1ie8eTnu6b9X6KRKYs/edit)
+- Google Doc: Dina’s Garments Piece-Rate Management System (ask Ken for the link)
 - Existing content includes title, introduction, objectives, and initial project scope.
 - Project overview format requested: Title page; Introduction and background; Problem statement; Purpose and objectives; Project scope and limitations; Significance or intended benefits; Definitions of important terms.
 - The user asked to proceed with that format. Complete and arrange the sections in the Google Doc, editing only the requested documentation content.

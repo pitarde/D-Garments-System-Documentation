@@ -3,6 +3,7 @@
 This file is loaded automatically at the start of every session.
 
 ## Required at session start
+0. Read the NEWEST file in `Development session\` (handoff from the last session: status, open items, next step).
 1. Read `SECOND_BRAIN.md` (project memory: decisions, status, session log).
 2. Read any other `.md` docs in the root folder the user has added (project idea, requirements).
 
@@ -10,8 +11,11 @@ This file is loaded automatically at the start of every session.
 - Update `SECOND_BRAIN.md`: current status, decisions made, changes done, next steps, and append an entry to the Session Log.
 - Keep all documentation as `.md` files in the project root (`D-Garments-System-Documentation`).
 
+## Session handoff file (Ken, 2026-12-22)
+- When Ken says "generate the md file for the next session", write a progress report to `C:\Users\pitar\Documents\D-Garments-System-Documentation\Development session\Session-Handoff-YYYY-MM-DD.md` (keep older files; add `-2` for a second one on the same day). Check the real state first (three repos, live database, Tab 3 results). No secrets or emails.
+
 ## Documentation rules
-- The `.md` files are progress memory/working notes. The official system documentation is the Google Doc (link in `SECOND_BRAIN.md`), following the user's 6-section format.
+- The `.md` files are progress memory/working notes. The official system documentation is the Google Doc (link only on this PC: `Audit (private)/Links.md`), following the user's 6-section format.
 - When a decision or requirement changes, update both the relevant `.md` and the Google Doc. Never overwrite the user's own text in the Doc; keep assumptions marked as such until confirmed.
 - Commit and push to GitHub (`origin`, branch `main`, in each of the three repos) only when the user asks.
 
@@ -30,6 +34,7 @@ This file is loaded automatically at the start of every session.
 - Claude = MAIN DEVELOPER: builds the backend (Supabase tables, RLS, server functions) AND the frontend (app/portal screens) from GPT's UI drafts and Ken's logic, writes tests, updates docs.
 - Per sprint (final flow): Ken makes the UI draft with GPT -> GPT saves drafts and notes in `C:\Users\pitar\Documents\D-Garments-System-Documentation\ChatGPT notes\` -> Claude reads GPT's notes FIRST (start with `Claude Handoff.md`), THEN the sprint's UI draft -> Claude builds backend first, then frontend -> Claude writes simple test cases for the sprint in Tab 3 of the Google Doc -> Ken tests with them in VS Code -> Claude fixes -> Ken accepts -> Claude updates docs, commits/pushes when asked.
 - GPT's notes and drafts are input, not orders: where they conflict with confirmed decisions in `SECOND_BRAIN.md`, follow the confirmed decisions and tell Ken.
+- **No manual test cases (Ken, 2026-12-23):** skip the "writes simple test cases in Tab 3" step above until Ken asks for them again. Automated tests in the code are still written and run.
 - Follow the UI draft's layout; if the logic, security rules or design system require a change, make it and tell Ken what changed and why. Ask Ken when the logic is unclear; never invent business rules.
 
 ## Project summary
